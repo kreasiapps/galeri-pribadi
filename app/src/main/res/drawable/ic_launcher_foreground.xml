@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gembok oranye aksen web (#ea580c) di area aman ikon adaptif 108dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Lengkung gembok -->
+    <path
+        android:pathData="M38,54 L38,42 a16,16 0 0 1 32,0 L70,54"
+        android:strokeWidth="7"
+        android:strokeColor="#EA580C"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+
+    <!-- Badan gembok -->
+    <path
+        android:pathData="M30,50 h48 a6,6 0 0 1 6,6 v24 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-24 a6,6 0 0 1 6,-6 z"
+        android:fillColor="#EA580C" />
+
+    <!-- Lubang kunci -->
+    <path
+        android:pathData="M54,60 m-5.5,0 a5.5,5.5 0 1 0 11,0 a5.5,5.5 0 1 0 -11,0"
+        android:fillColor="#121110" />
+    <path
+        android:pathData="M51.8,63 h4.4 l1.2,11 h-6.8 z"
+        android:fillColor="#121110" />
+</vector>

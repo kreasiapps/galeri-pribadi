@@ -1,0 +1,2139 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Galeri Pribadi</title>
+<script>
+  /* Terapkan tema sebelum render pertama agar tidak berkedip. */
+  (function(){
+    try {
+      var saved = localStorage.getItem("galeri-pribadi-tema");
+      if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    } catch (e) {
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.classList.add("dark");
+      }
+    }
+  })();
+</script>
+<style>
+  :root{
+    --bg:#f6f6f4; --surface:#ffffff; --surface-2:#f3f1ec;
+    --border:#e4e1da; --text:#1c1917; --muted:#6f6a63;
+    --accent:#ea580c; --accent-strong:#c2410c; --accent-soft:#fff2e8;
+    --danger:#b42318; --danger-bg:#fef3f2;
+    --ok:#027a48; --ok-bg:#ecfdf3;
+    --shadow:0 1px 2px rgba(28,25,23,.06), 0 8px 24px rgba(28,25,23,.08);
+    --shadow-lg:0 24px 60px rgba(28,25,23,.24);
+    --header-h:57px;
+    color-scheme:light;
+  }
+  html.dark{
+    --bg:#121110; --surface:#1e1d1b; --surface-2:#282623;
+    --border:#37342f; --text:#f5f3f0; --muted:#a8a29e;
+    --accent-soft:#38220f;
+    --danger:#fda29b; --danger-bg:#3a1d1a;
+    --ok:#75e0a7; --ok-bg:#123524;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3);
+    --shadow-lg:0 24px 60px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  .hidden{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height:100dvh; line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  h1,h2,h3{font-weight:700; letter-spacing:-.01em}
+  button{font:inherit; cursor:pointer; color:inherit}
+  input{font:inherit}
+  svg.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  :focus-visible{outline:2px solid var(--accent-strong); outline-offset:2px; border-radius:6px}
+  html.dark :focus-visible{outline-color:var(--accent)}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:48px; padding:10px 18px; border-radius:13px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:15px; font-weight:600;
+    transition:border-color .15s, background .15s, transform .1s;
+  }
+  .btn:hover{border-color:var(--accent); background:var(--accent-soft)}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  .btn.primary:hover{background:var(--accent-strong); border-color:var(--accent-strong)}
+  .btn.danger{color:var(--danger)}
+  .btn.danger:hover{background:var(--danger-bg); border-color:var(--danger)}
+  .btn.ghost{background:transparent; border-color:transparent}
+  .btn[disabled]{opacity:.55; cursor:wait}
+  .btn.small{min-height:44px; padding:8px 14px; font-size:14px; border-radius:12px}
+  .icon-btn{
+    width:44px; height:44px; min-height:44px; flex:none; padding:0;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:50%; border:none; background:transparent; color:var(--text);
+    transition:background .15s, transform .1s;
+  }
+  .icon-btn:hover{background:var(--surface-2)}
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn.active{background:var(--accent-soft); color:var(--accent-strong)}
+  html.dark .icon-btn.active{color:var(--accent)}
+  .theme-toggle .icon-sun{display:none}
+  html.dark .theme-toggle .icon-sun{display:block}
+  html.dark .theme-toggle .icon-moon{display:none}
+
+  .field{
+    width:100%; min-height:48px; padding:11px 14px; border-radius:13px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    outline:none; font-size:16px; min-width:0;
+  }
+  .field:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+  .field::placeholder{color:var(--muted)}
+  label.lbl{display:block; font-size:13px; font-weight:600; color:var(--muted); margin:0 0 6px}
+  @media (min-width:720px){ .field{font-size:14px} }
+
+  /* ---------- layar kunci ---------- */
+  #lockScreen{
+    position:relative; min-height:100dvh; display:flex;
+    align-items:center; justify-content:center; padding:24px 16px;
+  }
+  #lockThemeBtn{position:absolute; top:10px; right:10px; z-index:2}
+  .lock-card{width:100%; max-width:360px; min-width:0; text-align:center}
+  .lock-badge{
+    width:64px;height:64px;margin:0 auto 16px;border-radius:50%;
+    background:var(--accent-soft); color:var(--accent-strong);
+    display:flex;align-items:center;justify-content:center;
+  }
+  html.dark .lock-badge{color:var(--accent)}
+  .lock-badge svg{width:28px;height:28px}
+  .lock-card h1{margin:0 0 6px; font-size:25px}
+  .lock-card .sub{margin:0 0 22px; color:var(--muted); font-size:14px}
+  #pinInput{
+    text-align:center; font-size:26px; letter-spacing:.45em; padding-left:.45em;
+    font-weight:700; height:58px; border-radius:14px; background:var(--surface);
+  }
+  .keypad{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:16px}
+  .keypad button{
+    height:52px; border-radius:14px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); font-size:19px; font-weight:600;
+  }
+  .keypad button:hover{border-color:var(--accent); background:var(--accent-soft)}
+  .keypad .key-aux{font-size:13px; color:var(--muted)}
+  #unlockBtn{width:100%; margin-top:16px; min-height:52px; font-size:16px; border-radius:14px}
+  .lock-msg{min-height:22px; margin:14px 0 0; font-size:14px; color:var(--danger); line-height:1.5}
+  .lock-msg.info{color:var(--accent-strong)}
+  html.dark .lock-msg.info{color:var(--accent)}
+  .lock-note{margin:16px 0 0; color:var(--muted); font-size:12.5px; line-height:1.6}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+  /* ---------- header tipis ---------- */
+  header.top{
+    position:sticky; top:0; z-index:40;
+    background:var(--bg);
+    background:color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .header-inner{
+    position:relative; max-width:1280px; margin:0 auto;
+    min-height:var(--header-h); padding:6px 8px 6px 16px;
+    display:flex; align-items:center; gap:2px;
+  }
+  .brand{margin-right:auto; min-width:0; line-height:1.25}
+  .brand h1{margin:0; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .brand p{margin:0; color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  /* menu ⋮ */
+  #menuPanel{
+    position:absolute; top:calc(var(--header-h) - 4px); right:8px; z-index:45;
+    width:min(250px, calc(100vw - 16px)); padding:6px;
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    box-shadow:var(--shadow-lg);
+  }
+  #menuPanel button{
+    width:100%; min-height:48px; padding:10px 12px; border:none; border-radius:11px;
+    background:transparent; color:var(--text); font-size:15px; font-weight:550;
+    display:flex; align-items:center; gap:12px; text-align:left;
+  }
+  #menuPanel button:hover{background:var(--surface-2)}
+  #menuPanel button svg{color:var(--muted)}
+  #storageInfo{
+    margin:4px 0 0; padding:9px 12px 5px; border-top:1px solid var(--border);
+    color:var(--muted); font-size:11.5px; line-height:1.5;
+  }
+  #storageInfo:empty{display:none}
+
+  /* baris pencarian (tersembunyi sampai ikon cari diketuk) */
+  #searchRow{max-width:1280px; margin:0 auto; padding:8px 12px 10px}
+  .search{position:relative; max-width:560px}
+  .search svg{position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--muted); width:18px; height:18px}
+  .search .field{padding-left:40px; border-radius:999px; background:var(--surface)}
+
+  /* banner PIN bawaan, ringkas satu baris */
+  .warn-banner{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 12px 9px 16px; font-size:13.5px;
+    background:var(--accent-soft); border-bottom:1px solid var(--accent);
+  }
+  .warn-banner svg{width:18px;height:18px;color:var(--accent-strong); flex:none}
+  html.dark .warn-banner svg{color:var(--accent)}
+  .warn-banner .grow{flex:1; min-width:0}
+  .warn-banner .btn{min-height:40px; padding:7px 14px; font-size:13.5px; border-radius:999px; flex:none}
+
+  /* bar mode pilih */
+  #selectBar{
+    display:none; align-items:center; gap:8px;
+    position:sticky; top:var(--header-h); z-index:35;
+    padding:8px 12px; background:var(--accent-soft);
+    border-bottom:1px solid var(--accent); font-size:14px;
+  }
+  #selectBar.show{display:flex}
+  #selectBar .grow{flex:1; font-weight:650; min-width:0}
+  #selectBar .btn{background:var(--surface)}
+
+  /* ---------- grid foto ala galeri HP ---------- */
+  .wrap{max-width:1280px; margin:0 auto; padding:0 0 calc(110px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px}
+  @media (min-width:600px){ .grid{grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px} }
+  @media (min-width:900px){ .grid{grid-template-columns:repeat(5,minmax(0,1fr))} }
+  @media (min-width:1200px){ .grid{grid-template-columns:repeat(6,minmax(0,1fr))} }
+  .card{
+    position:relative; display:block; width:100%; min-width:0; padding:0;
+    border:none; border-radius:0; overflow:hidden; background:var(--surface-2);
+    aspect-ratio:1/1; -webkit-tap-highlight-color:transparent;
+  }
+  .card img{width:100%; height:100%; object-fit:cover; display:block}
+  .card:active img{opacity:.85}
+  .card .check{
+    position:absolute; top:7px; right:7px; width:26px; height:26px; border-radius:50%;
+    border:2px solid rgba(255,255,255,.95); background:rgba(18,17,16,.4);
+    display:none; align-items:center; justify-content:center; color:transparent; z-index:1;
+  }
+  .card .check svg{width:15px;height:15px;stroke-width:3}
+  body.selecting .card .check{display:flex}
+  .card.selected{outline:3px solid var(--accent); outline-offset:-3px}
+  .card.selected img{transform:scale(.94)}
+  .card.selected .check{background:var(--accent); border-color:var(--accent); color:#fff}
+
+  .empty{text-align:center; padding:72px 24px; color:var(--muted)}
+  .empty svg{width:46px;height:46px;color:var(--accent); margin-bottom:10px}
+  .empty h3{margin:0 0 6px; color:var(--text); font-size:19px}
+  .empty p{margin:0 auto; max-width:380px; font-size:14px; line-height:1.6}
+
+  /* ---------- FAB tambah foto ---------- */
+  #addFabBtn{
+    position:fixed; right:18px; z-index:46;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:60px; height:60px; min-height:60px; padding:0; border:none; border-radius:50%;
+    background:var(--accent); color:#fff; box-shadow:0 10px 28px rgba(234,88,12,.45);
+    display:flex; align-items:center; justify-content:center;
+    transition:background .15s, transform .1s;
+  }
+  #addFabBtn:hover{background:var(--accent-strong)}
+  #addFabBtn:active{transform:scale(.94)}
+  #addFabBtn svg{width:30px;height:30px;stroke-width:2.2}
+  #fabBadge{
+    position:absolute; top:1px; right:1px; width:15px; height:15px; border-radius:50%;
+    background:#fff; border:3px solid var(--accent); display:none;
+  }
+  #addFabBtn.has-clip #fabBadge{display:block}
+
+  /* pill tawaran gambar dari clipboard */
+  #clipPill{
+    position:fixed; right:18px; z-index:46;
+    bottom:calc(90px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-width:min(360px, calc(100vw - 36px));
+    display:none; align-items:center; gap:4px; padding:6px 6px 6px 8px;
+    background:var(--surface); border:1px solid var(--accent); border-radius:18px;
+    box-shadow:var(--shadow-lg);
+  }
+  #clipPill.show{display:flex}
+  #clipPillBtn{
+    display:flex; align-items:center; gap:10px; min-height:48px; min-width:0;
+    padding:2px 4px; border:none; border-radius:13px; background:transparent;
+    color:var(--text); text-align:left;
+  }
+  #clipPillBtn:hover{background:var(--accent-soft)}
+  #clipPillThumb{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none;background:var(--surface-2)}
+  #clipPillText{font-size:13.5px; font-weight:650; line-height:1.35}
+  #clipPillDismiss{width:40px;height:40px;min-height:40px;color:var(--muted)}
+  #clipPillDismiss svg{width:18px;height:18px}
+
+  /* status tambah foto, melayang ringkas */
+  #addStatus{
+    position:fixed; left:14px; z-index:47; display:none;
+    bottom:calc(90px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-width:min(430px, calc(100vw - 28px));
+    padding:12px 15px; border-radius:15px; font-size:13.5px; line-height:1.55;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    box-shadow:var(--shadow-lg); cursor:pointer;
+  }
+  #addStatus.show{display:block}
+  #addStatus.err{border-color:var(--danger); background:var(--danger-bg); color:var(--danger)}
+  #addStatus.ok{border-color:var(--ok); background:var(--ok-bg); color:var(--ok)}
+
+  /* ---------- bottom sheet tambah foto ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:70; background:rgba(18,17,16,.55);
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .overlay.show{display:flex}
+  .sheet{
+    width:100%; max-width:520px; min-width:0; background:var(--surface);
+    border-radius:24px 24px 0 0; padding:12px 18px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    max-height:92dvh; overflow:auto; box-shadow:var(--shadow-lg);
+  }
+  .sheet .grab{width:42px;height:5px;border-radius:999px;background:var(--border);margin:2px auto 14px}
+  .sheet h2{margin:0 0 4px; font-size:19px}
+  .sheet .sheet-hint{margin:0 0 14px; color:var(--muted); font-size:13px; line-height:1.55}
+  .sheet-opt{
+    width:100%; min-height:62px; padding:10px 12px; margin:0 0 8px;
+    display:flex; align-items:center; gap:14px; text-align:left;
+    border:1px solid var(--border); border-radius:16px; background:var(--surface);
+    transition:border-color .15s, background .15s;
+  }
+  .sheet-opt:hover{border-color:var(--accent); background:var(--accent-soft)}
+  .sheet-opt .opt-ic{
+    width:44px;height:44px;border-radius:50%;flex:none;
+    background:var(--accent-soft); color:var(--accent-strong);
+    display:flex;align-items:center;justify-content:center;
+  }
+  html.dark .sheet-opt .opt-ic{color:var(--accent)}
+  .sheet-opt .opt-txt{min-width:0}
+  .sheet-opt .opt-txt strong{display:block; font-size:15.5px}
+  .sheet-opt .opt-txt span{display:block; color:var(--muted); font-size:12.5px; line-height:1.45}
+  .url-row{display:flex; gap:8px; margin:2px 0 8px}
+  .url-row .field{flex:1}
+  .url-row .btn{flex:none; min-height:48px}
+  @media (min-width:720px){
+    .overlay{align-items:center; padding:18px}
+    .sheet{border-radius:22px; padding-bottom:20px}
+    .sheet .grab{display:none}
+  }
+
+  /* ---------- modal ---------- */
+  .modal{
+    width:100%; max-width:420px; min-width:0; background:var(--surface);
+    border-radius:24px 24px 0 0; padding:24px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    box-shadow:var(--shadow-lg); max-height:92dvh; overflow:auto;
+  }
+  .modal h2{margin:0 0 8px; font-size:21px}
+  .modal p{margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.65}
+  .modal .row{display:flex; gap:10px; margin-top:18px}
+  .modal .row .btn{flex:1; min-height:52px; border-radius:14px; min-width:0}
+  .modal .stack{display:flex; flex-direction:column; gap:14px; margin-top:6px}
+  .modal .err{color:var(--danger); font-size:13.5px; min-height:20px; margin:10px 0 0; line-height:1.5}
+  #confirmOkBtn.danger{background:#b42318; border-color:#b42318; color:#fff}
+  #confirmOkBtn.danger:hover{background:#912018; border-color:#912018}
+  @media (min-width:720px){
+    .modal{border-radius:20px; padding:24px; border:1px solid var(--border)}
+  }
+
+  /* ---------- penampil ---------- */
+  #viewer{
+    position:fixed; inset:0; z-index:60; background:rgba(10,9,8,.97); color:#f5f3f0;
+    display:none; flex-direction:column;
+  }
+  #viewer.show{display:flex}
+  .viewer-top{display:flex; align-items:center; gap:12px; padding:12px 14px}
+  .viewer-top .grow{flex:1; min-width:0}
+  .viewer-top .vname{font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .viewer-top .vmeta{color:#a8a29e; font-size:12.5px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #viewer .btn{background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.22); color:#f5f3f0}
+  #viewer .btn:hover{background:rgba(255,255,255,.16); border-color:var(--accent)}
+  #viewer .btn.danger{color:#fda29b}
+  #viewer .btn.danger:hover{background:rgba(180,35,24,.25); border-color:#fda29b}
+  .viewer-stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:4px 12px; position:relative; overflow:hidden; touch-action:none}
+  .viewer-stage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; will-change:transform}
+  .viewer-stage img.zoom-anim{transition:transform .28s ease}
+  .viewer-stage.zoomed{cursor:grab}
+  .viewer-stage.zoomed:active{cursor:grabbing}
+  .viewer-stage.zoomed .nav-arrow{display:none}
+  #zoomIndicator{
+    position:absolute; left:50%; bottom:18px; transform:translateX(-50%); z-index:3;
+    padding:6px 14px; border-radius:999px; pointer-events:none;
+    background:rgba(18,17,16,.78); color:#f5f3f0; font-size:13.5px; font-weight:700;
+    opacity:0; transition:opacity .35s;
+  }
+  #zoomIndicator.show{opacity:1}
+  .viewer-loading{color:#a8a29e; font-size:15px; display:flex; align-items:center; gap:12px}
+  .viewer-loading::before{
+    content:""; width:22px; height:22px; flex:none; border-radius:50%;
+    border:3px solid rgba(255,255,255,.2); border-top-color:var(--accent);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .nav-arrow{
+    position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; min-height:46px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.22); background:rgba(30,29,27,.85); color:#f5f3f0;
+    display:flex; align-items:center; justify-content:center; z-index:2;
+  }
+  .nav-arrow:hover{border-color:var(--accent)}
+  #prevBtn{left:10px} #nextBtn{right:10px}
+  .viewer-bottom{
+    display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+    padding:12px 14px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  #viewerCount{color:#a8a29e; font-size:13.5px; min-width:58px; text-align:center}
+
+  #toast{
+    position:fixed; left:50%; transform:translate(-50%, 20px); z-index:80;
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:var(--text); color:var(--bg);
+    padding:12px 18px; border-radius:20px; font-size:14px; font-weight:600; line-height:1.45;
+    opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+    width:max-content; max-width:calc(100vw - 32px); text-align:center; box-shadow:var(--shadow-lg);
+  }
+  #toast.show{opacity:1; transform:translate(-50%,0)}
+
+  #dropOverlay{
+    position:fixed; inset:0; z-index:65; display:none; align-items:center; justify-content:center;
+    background:color-mix(in srgb, var(--bg) 88%, transparent); padding:24px;
+  }
+  #dropOverlay.show{display:flex}
+  #dropOverlay .box{
+    border:2px dashed var(--accent); border-radius:24px; padding:52px 40px; text-align:center;
+    color:var(--accent-strong); font-size:19px; font-weight:700; background:var(--accent-soft);
+    max-width:100%;
+  }
+  html.dark #dropOverlay .box{color:var(--accent)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ikon SVG sebaris, tanpa sumber daya eksternal -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 1 0-5.6-5.6L11.7 7.5"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 1 0 5.6 5.6l1.7-1.7"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0"/><path d="M9.5 12h5M9.5 16h5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4.5"/><path d="m11.2 10.8 8.3-8.3M16 6l3 3M13.5 8.5l2.5 2.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2.3 6"/><path d="M4 16v-6h6"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/></symbol>
+  </defs>
+</svg>
+
+<!-- ================= LAYAR KUNCI ================= -->
+<div id="lockScreen" class="hidden">
+  <button class="icon-btn theme-toggle" id="lockThemeBtn" type="button" aria-label="Ganti tema terang/gelap" title="Ganti tema terang/gelap">
+    <svg class="ic icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    <svg class="ic icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+  </button>
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <div class="lock-badge"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></div>
+    <h1>Galeri Pribadi</h1>
+    <p class="sub">Foto-foto di sini tersimpan terenkripsi.<br/>Masukkan PIN untuk membukanya.</p>
+    <input id="pinInput" class="field" type="password" inputmode="numeric" pattern="[0-9]*"
+           maxlength="12" placeholder="••••••" aria-label="PIN" autocomplete="off" />
+    <div class="keypad" id="keypad" aria-label="Papan angka PIN">
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" data-key="clear" class="key-aux">Hapus</button>
+      <button type="button" data-key="0">0</button>
+      <button type="button" data-key="back" class="key-aux" aria-label="Hapus satu angka">⌫</button>
+    </div>
+    <button type="submit" class="btn primary" id="unlockBtn">
+      <svg class="ic" aria-hidden="true"><use href="#i-key"/></svg> Buka Galeri
+    </button>
+    <p class="lock-msg" id="lockMsg" role="status"></p>
+    <p class="lock-note">
+      PIN tidak pernah disimpan — PIN dipakai untuk membuka kunci enkripsi foto.
+      <strong>Lupa PIN berarti foto tidak bisa dipulihkan.</strong>
+    </p>
+  </form>
+</div>
+
+<!-- ================= APLIKASI ================= -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Galeri Pribadi</h1>
+        <p id="photoCount">Memuat…</p>
+      </div>
+      <button class="icon-btn" id="searchToggleBtn" type="button" aria-label="Cari foto" title="Cari foto" aria-expanded="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button class="icon-btn theme-toggle" id="themeBtn" type="button" aria-label="Ganti tema terang/gelap" title="Ganti tema terang/gelap">
+        <svg class="ic icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="ic icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <button class="icon-btn" id="lockBtn" type="button" aria-label="Kunci galeri" title="Kunci galeri">
+        <svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu lainnya" title="Menu lainnya" aria-haspopup="true" aria-expanded="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-dots"/></svg>
+      </button>
+      <div id="menuPanel" class="hidden" role="menu" aria-label="Menu lainnya">
+        <button type="button" id="selectModeBtn" role="menuitem">
+          <svg class="ic" aria-hidden="true"><use href="#i-select"/></svg><span>Pilih</span>
+        </button>
+        <button type="button" id="changePinBtn" role="menuitem">
+          <svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>Ganti PIN</span>
+        </button>
+        <button type="button" id="backupBtn" role="menuitem">
+          <svg class="ic" aria-hidden="true"><use href="#i-archive"/></svg><span>Cadangkan</span>
+        </button>
+        <button type="button" id="restoreBtn" role="menuitem">
+          <svg class="ic" aria-hidden="true"><use href="#i-restore"/></svg><span>Pulihkan</span>
+        </button>
+        <p id="storageInfo"></p>
+      </div>
+    </div>
+    <div id="searchRow" class="hidden">
+      <div class="search">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input class="field" id="searchInput" type="search" placeholder="Cari nama foto…" aria-label="Cari nama foto" />
+      </div>
+    </div>
+  </header>
+
+  <div class="warn-banner hidden" id="defaultPinBanner" role="alert">
+    <svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>
+    <span class="grow"><strong>PIN bawaan 123456</strong> masih aktif.</span>
+    <button class="btn primary" id="bannerChangePinBtn" type="button">Ganti PIN</button>
+  </div>
+
+  <div id="selectBar">
+    <span class="grow" id="selectCount">0 foto dipilih</span>
+    <button class="btn small danger" id="deleteSelectedBtn" type="button">
+      <svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> Hapus
+    </button>
+    <button class="btn small" id="cancelSelectBtn" type="button">Batal</button>
+  </div>
+
+  <main class="wrap" id="galleryMain">
+    <div class="grid" id="grid"></div>
+    <div class="empty hidden" id="emptyState">
+      <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>
+      <h3 id="emptyTitle">Galeri masih kosong</h3>
+      <p id="emptyText">Ketuk tombol + untuk menambah foto dari clipboard, file, atau URL. Bisa juga tekan Ctrl+V atau seret file gambar ke sini.</p>
+    </div>
+  </main>
+
+  <!-- pill tawaran gambar dari clipboard -->
+  <div id="clipPill" role="status">
+    <button type="button" id="clipPillBtn">
+      <img id="clipPillThumb" class="hidden" alt="" />
+      <span id="clipPillText">Gambar di clipboard — ketuk untuk simpan</span>
+    </button>
+    <button type="button" class="icon-btn" id="clipPillDismiss" aria-label="Abaikan gambar di clipboard" title="Abaikan">
+      <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
+
+  <button type="button" id="addFabBtn" aria-label="Tambah foto" title="Tambah foto">
+    <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>
+    <span id="fabBadge" aria-hidden="true"></span>
+  </button>
+
+  <div id="addStatus" role="status" title="Ketuk untuk menutup"></div>
+  <input type="file" id="fileInput" accept="image/*" multiple class="hidden" />
+  <input type="file" id="restoreInput" accept="application/json,.json" class="hidden" />
+</div>
+
+<!-- ================= SHEET TAMBAH FOTO ================= -->
+<div class="overlay" id="addOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <h2 id="addTitle">Tambah Foto</h2>
+    <p class="sheet-hint">Foto langsung dienkripsi di perangkat ini sebelum disimpan.</p>
+    <button type="button" class="sheet-opt" id="pasteBtn">
+      <span class="opt-ic"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></span>
+      <span class="opt-txt"><strong>Dari Clipboard</strong><span>Tempel gambar yang sudah disalin (atau tekan Ctrl+V)</span></span>
+    </button>
+    <button type="button" class="sheet-opt" id="uploadBtn">
+      <span class="opt-ic"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></span>
+      <span class="opt-txt"><strong>Upload Foto</strong><span>Pilih satu atau banyak file gambar</span></span>
+    </button>
+    <button type="button" class="sheet-opt" id="urlToggleBtn" aria-expanded="false">
+      <span class="opt-ic"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span>
+      <span class="opt-txt"><strong>Dari URL</strong><span>Simpan gambar dari alamat https://…</span></span>
+    </button>
+    <form class="url-row hidden" id="urlForm">
+      <input class="field" id="urlInput" type="url" inputmode="url" placeholder="https://contoh.com/foto.jpg" aria-label="URL gambar" />
+      <button class="btn primary" type="submit" id="urlBtn">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= PENAMPIL ================= -->
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Penampil foto">
+  <div class="viewer-top">
+    <div class="grow">
+      <div class="vname" id="viewerName"></div>
+      <div class="vmeta" id="viewerMeta"></div>
+    </div>
+    <button class="btn small ghost" id="viewerCloseBtn" type="button" aria-label="Tutup penampil">
+      <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg> Tutup
+    </button>
+  </div>
+  <div class="viewer-stage" id="viewerStage">
+    <button class="nav-arrow" id="prevBtn" type="button" aria-label="Foto sebelumnya">
+      <svg class="ic" aria-hidden="true"><use href="#i-chev-l"/></svg>
+    </button>
+    <div class="viewer-loading" id="viewerLoading">Membuka enkripsi foto…</div>
+    <img id="viewerImg" class="hidden" alt="" draggable="false" />
+    <button class="nav-arrow" id="nextBtn" type="button" aria-label="Foto berikutnya">
+      <svg class="ic" aria-hidden="true"><use href="#i-chev-r"/></svg>
+    </button>
+    <div id="zoomIndicator" aria-hidden="true">100%</div>
+  </div>
+  <div class="viewer-bottom">
+    <span id="viewerCount"></span>
+    <button class="btn" id="viewerDownloadBtn" type="button">
+      <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Unduh Asli
+    </button>
+    <button class="btn danger" id="viewerDeleteBtn" type="button">
+      <svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> Hapus
+    </button>
+  </div>
+</div>
+
+<!-- ================= MODAL KONFIRMASI ================= -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Yakin?</h2>
+    <p id="confirmBody"></p>
+    <div class="row">
+      <button class="btn" id="confirmCancelBtn" type="button">Batal</button>
+      <button class="btn primary" id="confirmOkBtn" type="button">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL GANTI PIN ================= -->
+<div class="overlay" id="pinOverlay">
+  <form class="modal" id="pinForm" autocomplete="off">
+    <h2>Ganti PIN</h2>
+    <p>Foto tidak perlu dienkripsi ulang — kunci enkripsinya cukup dibungkus ulang dengan PIN baru. PIN baru 4–12 angka dan tidak boleh PIN bawaan 123456.</p>
+    <div class="stack">
+      <div>
+        <label class="lbl" for="oldPinInput">PIN lama</label>
+        <input class="field" id="oldPinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" />
+      </div>
+      <div>
+        <label class="lbl" for="newPinInput">PIN baru (4–12 angka)</label>
+        <input class="field" id="newPinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" />
+      </div>
+      <div>
+        <label class="lbl" for="confirmPinInput">Ulangi PIN baru</label>
+        <input class="field" id="confirmPinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" />
+      </div>
+    </div>
+    <p class="err" id="pinError" role="status"></p>
+    <div class="row">
+      <button class="btn" id="pinCancelBtn" type="button">Batal</button>
+      <button class="btn primary" id="pinSaveBtn" type="submit">Simpan PIN Baru</button>
+    </div>
+  </form>
+</div>
+
+<div id="dropOverlay"><div class="box">Letakkan gambar untuk menyimpannya ke galeri</div></div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEFAULT_PIN = "123456";
+  var PBKDF2_ITER = 310000;
+  var AUTO_LOCK_MS = 5 * 60 * 1000;
+  var DB_NAME = "galeri-pribadi-v1";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var lockScreen = $("lockScreen"), appEl = $("app");
+  var pinInput = $("pinInput"), lockMsg = $("lockMsg"), unlockBtn = $("unlockBtn");
+  var grid = $("grid"), emptyState = $("emptyState"), searchInput = $("searchInput");
+  var addStatus = $("addStatus");
+
+  var db = null;
+  var masterKey = null;          // hanya di memori, hilang saat terkunci
+  var isDefaultPin = false;
+  var photos = [];               // {id, meta, thumbUrl, record}
+  var selectMode = false;
+  var selected = new Set();
+  var viewerList = [], viewerIndex = -1, viewerUrl = null, viewerBlob = null;
+  var autoLockTimer = null;
+  var toastTimer = null, addStatusTimer = null;
+  var confirmResolve = null;
+  var busy = false;
+
+  /* tawaran clipboard: gambar/URL yang sedang ditawarkan + sidik yang
+     sudah disimpan/diabaikan selama sesi ini (tidak ditawarkan ulang) */
+  var clipOffer = null;          // {kind:"image", blob, hash, thumbUrl} | {kind:"url", url, hash}
+  var handledClipHashes = new Set();
+  var clipCheckInFlight = false;
+
+  /* titik fokus thumbnail (area wajah): cache koordinat saja per id foto,
+     tanpa data gambar. Foto baru menyimpan focal di metadata terenkripsi. */
+  var FOCAL_CACHE_KEY = "galeri-pribadi-focal-v1";
+  var focalCache = {};
+  try { focalCache = JSON.parse(localStorage.getItem(FOCAL_CACHE_KEY) || "{}") || {}; } catch(e){ focalCache = {}; }
+  var focalQueueRunning = false;
+  var focalQueued = new Set();
+  var faceDetector = null, faceDetectorTried = false;
+
+  /* zoom penampil */
+  var zoomScale = 1, zoomTx = 0, zoomTy = 0;
+  var zoomIndicatorTimer = null;
+
+  /* ================= util ================= */
+  function fmtBytes(n){
+    if (!n && n !== 0) return "";
+    if (n < 1024) return n + " B";
+    if (n < 1024*1024) return (n/1024).toFixed(0) + " KB";
+    if (n < 1024*1024*1024) return (n/1024/1024).toFixed(1).replace(".", ",") + " MB";
+    return (n/1024/1024/1024).toFixed(2).replace(".", ",") + " GB";
+  }
+  function fmtDate(ts){
+    try {
+      return new Intl.DateTimeFormat("id-ID", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"}).format(new Date(ts));
+    } catch(e){ return new Date(ts).toLocaleString(); }
+  }
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+  }
+  function setAddStatus(msg, kind){
+    clearTimeout(addStatusTimer);
+    if (!msg){ addStatus.className = ""; addStatus.textContent = ""; return; }
+    addStatus.className = "show " + (kind || "");
+    addStatus.textContent = msg;
+    if (kind === "ok") addStatusTimer = setTimeout(function(){ setAddStatus(""); }, 4500);
+    else if (kind === "err") addStatusTimer = setTimeout(function(){ setAddStatus(""); }, 14000);
+  }
+  addStatus.addEventListener("click", function(){ setAddStatus(""); });
+  function uid(){
+    if (crypto.randomUUID) return crypto.randomUUID();
+    var b = crypto.getRandomValues(new Uint8Array(16));
+    return Array.prototype.map.call(b, function(x){ return x.toString(16).padStart(2,"0"); }).join("");
+  }
+  function bufToB64(buf){
+    var bytes = new Uint8Array(buf), out = "", CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH){
+      out += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    }
+    return btoa(out);
+  }
+  function b64ToBuf(b64){
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  function extFromType(type){
+    var map = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/avif":"avif","image/svg+xml":"svg","image/bmp":"bmp"};
+    return map[type] || "jpg";
+  }
+  function sha256Hex(bytes){
+    return crypto.subtle.digest("SHA-256", bytes).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(x){
+        return x.toString(16).padStart(2, "0");
+      }).join("");
+    });
+  }
+
+  /* ================= IndexedDB =================
+     Yang disimpan HANYA ciphertext + kunci master terbungkus.
+     Tidak ada gambar/base64 plaintext di mana pun. */
+  function openDb(){
+    return new Promise(function(resolve, reject){
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(){
+        var d = req.result;
+        if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta", {keyPath:"id"});
+        if (!d.objectStoreNames.contains("photos")) d.createObjectStore("photos", {keyPath:"id"});
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error); };
+    });
+  }
+  function idbReq(req){
+    return new Promise(function(resolve, reject){
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error); };
+    });
+  }
+  function idbGet(store, key){ return idbReq(db.transaction(store, "readonly").objectStore(store).get(key)); }
+  function idbGetAll(store){ return idbReq(db.transaction(store, "readonly").objectStore(store).getAll()); }
+  function idbPut(store, val){ return idbReq(db.transaction(store, "readwrite").objectStore(store).put(val)); }
+  function idbDelete(store, key){ return idbReq(db.transaction(store, "readwrite").objectStore(store).delete(key)); }
+
+  /* ================= kripto ================= */
+  function deriveKek(pin, salt){
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"])
+      .then(function(base){
+        return crypto.subtle.deriveKey(
+          {name:"PBKDF2", salt:salt, iterations:PBKDF2_ITER, hash:"SHA-256"},
+          base,
+          {name:"AES-GCM", length:256},
+          false,
+          ["wrapKey","unwrapKey"]
+        );
+      });
+  }
+  function wrapMaster(pin){
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var ivWrap = crypto.getRandomValues(new Uint8Array(12));
+    return deriveKek(pin, salt).then(function(kek){
+      return crypto.subtle.wrapKey("raw", masterKey, kek, {name:"AES-GCM", iv:ivWrap});
+    }).then(function(wrapped){
+      return {salt:salt.buffer, ivWrap:ivWrap.buffer, wrappedKey:wrapped};
+    });
+  }
+  function unwrapMaster(pin, meta){
+    return deriveKek(pin, new Uint8Array(meta.salt)).then(function(kek){
+      return crypto.subtle.unwrapKey(
+        "raw", meta.wrappedKey, kek,
+        {name:"AES-GCM", iv:new Uint8Array(meta.ivWrap)},
+        {name:"AES-GCM", length:256},
+        true,
+        ["encrypt","decrypt"]
+      );
+    });
+  }
+  function encryptBytes(bytes){
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({name:"AES-GCM", iv:iv}, masterKey, bytes)
+      .then(function(cipher){ return {iv:iv.buffer, cipher:cipher}; });
+  }
+  function decryptBytes(iv, cipher){
+    return crypto.subtle.decrypt({name:"AES-GCM", iv:new Uint8Array(iv)}, masterKey, cipher);
+  }
+
+  /* ================= kunci / buka ================= */
+  function createVaultDefault(){
+    return crypto.subtle.generateKey({name:"AES-GCM", length:256}, true, ["encrypt","decrypt"])
+      .then(function(key){
+        masterKey = key;
+        return wrapMaster(DEFAULT_PIN);
+      })
+      .then(function(w){
+        isDefaultPin = true;
+        return idbPut("meta", {id:"vault", salt:w.salt, ivWrap:w.ivWrap, wrappedKey:w.wrappedKey, isDefault:true});
+      });
+  }
+
+  function showLock(message, isInfo){
+    masterKey = null;
+    photos.forEach(function(p){ if (p.thumbUrl) URL.revokeObjectURL(p.thumbUrl); });
+    photos = [];
+    selected.clear();
+    setSelectMode(false);
+    closeViewer();
+    closeMenu();
+    closeSearch();
+    closeAddSheet();
+    hideClipOffer();
+    setAddStatus("");
+    grid.innerHTML = "";
+    appEl.classList.add("hidden");
+    lockScreen.classList.remove("hidden");
+    pinInput.value = "";
+    lockMsg.textContent = message || (isDefaultPin
+      ? "PIN masih bawaan (123456) — segera ganti setelah masuk."
+      : "");
+    lockMsg.className = "lock-msg" + ((isInfo || isDefaultPin) && !message ? " info" : (isInfo ? " info" : ""));
+    clearTimeout(autoLockTimer);
+    setTimeout(function(){ pinInput.focus(); }, 60);
+  }
+
+  function enterApp(){
+    lockScreen.classList.add("hidden");
+    appEl.classList.remove("hidden");
+    $("defaultPinBanner").classList.toggle("hidden", !isDefaultPin);
+    resetAutoLock();
+    updateStorageInfo();
+    return loadPhotos().then(function(){ checkClipboardAuto(); });
+  }
+
+  function resetAutoLock(){
+    clearTimeout(autoLockTimer);
+    if (!masterKey) return;
+    autoLockTimer = setTimeout(function(){
+      showLock("Galeri terkunci otomatis setelah 5 menit tidak aktif.", true);
+    }, AUTO_LOCK_MS);
+  }
+  ["pointerdown","keydown","touchstart"].forEach(function(ev){
+    document.addEventListener(ev, function(){ if (masterKey) resetAutoLock(); }, {passive:true});
+  });
+
+  $("lockForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var pin = pinInput.value.trim();
+    if (!/^\d{4,12}$/.test(pin)){
+      lockMsg.className = "lock-msg";
+      lockMsg.textContent = "PIN berupa 4–12 angka.";
+      return;
+    }
+    unlockBtn.disabled = true;
+    unlockBtn.textContent = "Membuka…";
+    idbGet("meta", "vault").then(function(meta){
+      if (!meta) throw new Error("no-vault");
+      return unwrapMaster(pin, meta).then(function(key){
+        masterKey = key;
+        isDefaultPin = !!meta.isDefault;
+      });
+    }).then(function(){
+      pinInput.value = "";
+      return enterApp();
+    }).then(function(){
+      toast("Galeri terbuka. Selamat datang kembali.");
+    }).catch(function(){
+      masterKey = null;
+      lockMsg.className = "lock-msg";
+      lockMsg.textContent = "PIN salah. Coba lagi — ingat, lupa PIN berarti foto tidak bisa dipulihkan.";
+      var card = document.querySelector(".lock-card");
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      pinInput.select();
+    }).finally(function(){
+      unlockBtn.disabled = false;
+      unlockBtn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-key"/></svg> Buka Galeri';
+    });
+  });
+
+  $("keypad").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-key]");
+    if (!btn) return;
+    var k = btn.getAttribute("data-key");
+    if (k === "clear") pinInput.value = "";
+    else if (k === "back") pinInput.value = pinInput.value.slice(0, -1);
+    else if (pinInput.value.length < 12) pinInput.value += k;
+    pinInput.focus();
+  });
+
+  $("lockBtn").addEventListener("click", function(){
+    showLock("Galeri terkunci. Sampai jumpa.", true);
+  });
+
+  /* ================= tema terang/gelap ================= */
+  function syncThemeButtons(){
+    var dark = document.documentElement.classList.contains("dark");
+    ["themeBtn", "lockThemeBtn"].forEach(function(id){
+      $(id).setAttribute("aria-pressed", dark ? "true" : "false");
+    });
+  }
+  function toggleTheme(){
+    var dark = document.documentElement.classList.toggle("dark");
+    try { localStorage.setItem("galeri-pribadi-tema", dark ? "dark" : "light"); } catch(e){}
+    syncThemeButtons();
+  }
+  $("themeBtn").addEventListener("click", toggleTheme);
+  $("lockThemeBtn").addEventListener("click", toggleTheme);
+  syncThemeButtons();
+
+  /* ================= menu ⋮, pencarian, sheet tambah ================= */
+  function closeMenu(){
+    $("menuPanel").classList.add("hidden");
+    $("menuBtn").setAttribute("aria-expanded", "false");
+    $("menuBtn").classList.remove("active");
+  }
+  $("menuBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    var open = $("menuPanel").classList.toggle("hidden") === false;
+    $("menuBtn").setAttribute("aria-expanded", open ? "true" : "false");
+    $("menuBtn").classList.toggle("active", open);
+    if (open) updateStorageInfo();
+  });
+  $("menuPanel").addEventListener("click", function(e){
+    if (e.target.closest("button")) closeMenu();
+  });
+  document.addEventListener("click", function(e){
+    if (!$("menuPanel").classList.contains("hidden") &&
+        !e.target.closest("#menuPanel") && !e.target.closest("#menuBtn")) closeMenu();
+  });
+
+  function closeSearch(){
+    if ($("searchRow").classList.contains("hidden")) return;
+    $("searchRow").classList.add("hidden");
+    $("searchToggleBtn").setAttribute("aria-expanded", "false");
+    $("searchToggleBtn").classList.remove("active");
+    if (searchInput.value){ searchInput.value = ""; render(); }
+  }
+  $("searchToggleBtn").addEventListener("click", function(){
+    if ($("searchRow").classList.contains("hidden")){
+      $("searchRow").classList.remove("hidden");
+      $("searchToggleBtn").setAttribute("aria-expanded", "true");
+      $("searchToggleBtn").classList.add("active");
+      setTimeout(function(){ searchInput.focus(); }, 40);
+    } else {
+      closeSearch();
+    }
+  });
+  searchInput.addEventListener("keydown", function(e){
+    if (e.key === "Escape"){ e.stopPropagation(); closeSearch(); }
+  });
+
+  function openAddSheet(){
+    $("addOverlay").classList.add("show");
+  }
+  function closeAddSheet(){
+    $("addOverlay").classList.remove("show");
+    $("urlForm").classList.add("hidden");
+    $("urlToggleBtn").setAttribute("aria-expanded", "false");
+  }
+  $("addFabBtn").addEventListener("click", openAddSheet);
+  $("addOverlay").addEventListener("click", function(e){
+    if (e.target === $("addOverlay")) closeAddSheet();
+  });
+  $("urlToggleBtn").addEventListener("click", function(){
+    var show = $("urlForm").classList.toggle("hidden") === false;
+    $("urlToggleBtn").setAttribute("aria-expanded", show ? "true" : "false");
+    if (show) setTimeout(function(){ $("urlInput").focus(); }, 40);
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    if ($("addOverlay").classList.contains("show")) closeAddSheet();
+    else if (!$("menuPanel").classList.contains("hidden")) closeMenu();
+    else if (!$("searchRow").classList.contains("hidden") &&
+             !$("viewer").classList.contains("show")) closeSearch();
+  });
+
+  /* ================= titik fokus thumbnail (wajah) =================
+     Deteksi wajah memakai Shape Detection API bawaan browser
+     (window.FaceDetector, ada di Chrome) — sepenuhnya di perangkat,
+     tidak ada gambar yang dikirim ke mana pun. Bila API tidak tersedia
+     (mis. Firefox) atau tidak ada wajah, dipakai fallback posisi:
+     portrait 50% 25% (wajah umumnya di sepertiga atas), selain itu tengah. */
+  function getFaceDetector(){
+    if (faceDetectorTried) return faceDetector;
+    faceDetectorTried = true;
+    try {
+      if (window.FaceDetector) faceDetector = new window.FaceDetector({fastMode:true, maxDetectedFaces:5});
+    } catch(e){ faceDetector = null; }
+    return faceDetector;
+  }
+  function clampFocal(v){ return Math.min(0.88, Math.max(0.12, v)); }
+  function focalFromFaces(faces, width, height){
+    if (!faces || !faces.length || !width || !height) return null;
+    var best = null, bestArea = -1;
+    faces.forEach(function(f){
+      var b = f && f.boundingBox;
+      if (!b) return;
+      var area = b.width * b.height;
+      if (area > bestArea){ bestArea = area; best = b; }
+    });
+    if (!best) return null;
+    return {
+      x: clampFocal((best.x + best.width / 2) / width),
+      y: clampFocal((best.y + best.height / 2) / height)
+    };
+  }
+  function detectFocal(source, width, height){
+    var detector = getFaceDetector();
+    if (!detector) return Promise.resolve(null);
+    return detector.detect(source).then(function(faces){
+      return focalFromFaces(faces, width, height);
+    }).catch(function(){ return null; });
+  }
+  function detectFocalFromBlob(blob, timeoutMs){
+    if (!getFaceDetector()) return Promise.resolve(null);
+    var work = createImageBitmap(blob).then(function(bitmap){
+      var w = bitmap.width, h = bitmap.height;
+      return detectFocal(bitmap, w, h).then(function(focal){
+        if (bitmap.close) bitmap.close();
+        return focal;
+      });
+    }).catch(function(){ return null; });
+    if (!timeoutMs) return work;
+    return Promise.race([
+      work,
+      new Promise(function(resolve){ setTimeout(function(){ resolve(null); }, timeoutMs); })
+    ]);
+  }
+  function fallbackFocal(meta){
+    if (meta && meta.width && meta.height && meta.height > meta.width) return {x:0.5, y:0.25};
+    return {x:0.5, y:0.5};
+  }
+  function photoFocal(p){
+    if (p.meta && p.meta.focal && isFinite(p.meta.focal.x) && isFinite(p.meta.focal.y)) return p.meta.focal;
+    var cached = focalCache[p.id];
+    if (cached && isFinite(cached.x) && isFinite(cached.y)) return cached;
+    return fallbackFocal(p.meta);
+  }
+  function focalCss(f){
+    return Math.round(f.x * 100) + "% " + Math.round(f.y * 100) + "%";
+  }
+  function saveFocalCache(){
+    try { localStorage.setItem(FOCAL_CACHE_KEY, JSON.stringify(focalCache)); } catch(e){}
+  }
+  /* Foto lama tanpa focal: hitung malas di latar dari thumbnail yang sudah
+     didekripsi di memori, satu per satu, tanpa memblokir grid. Record
+     IndexedDB tidak diubah; hasil hanya koordinat di cache lokal. */
+  function scheduleFocalDetection(){
+    if (!masterKey || focalQueueRunning || !getFaceDetector()) return;
+    var pending = photos.filter(function(p){
+      return !(p.meta && p.meta.focal) && !focalCache[p.id] && !focalQueued.has(p.id);
+    });
+    if (!pending.length) return;
+    focalQueueRunning = true;
+    var i = 0;
+    function step(){
+      if (!masterKey || i >= pending.length){
+        focalQueueRunning = false;
+        pending.forEach(function(p){ focalQueued.delete(p.id); });
+        saveFocalCache();
+        return;
+      }
+      var p = pending[i++];
+      focalQueued.add(p.id);
+      var img = new Image();
+      img.onload = function(){
+        detectFocal(img, img.naturalWidth, img.naturalHeight).then(function(focal){
+          focalCache[p.id] = focal
+            ? {x:focal.x, y:focal.y, f:1}
+            : {x:fallbackFocal(p.meta).x, y:fallbackFocal(p.meta).y, f:0};
+          saveFocalCache();
+          var el = grid.querySelector('[data-photo-id="' + p.id + '"] img');
+          if (el) el.style.objectPosition = focalCss(focalCache[p.id]);
+          setTimeout(step, 30);
+        });
+      };
+      img.onerror = function(){ setTimeout(step, 30); };
+      img.src = p.thumbUrl;
+    }
+    if (window.requestIdleCallback) requestIdleCallback(step, {timeout:1500});
+    else setTimeout(step, 200);
+  }
+
+  /* ================= muat & render ================= */
+  function loadPhotos(){
+    $("photoCount").textContent = "Membuka enkripsi foto…";
+    return idbGetAll("photos").then(function(records){
+      var jobs = records.map(function(rec){
+        return Promise.all([
+          decryptBytes(rec.ivMeta, rec.metaCipher),
+          decryptBytes(rec.ivThumb, rec.thumbCipher)
+        ]).then(function(parts){
+          var meta = JSON.parse(new TextDecoder().decode(parts[0]));
+          var thumbBlob = new Blob([parts[1]], {type:"image/jpeg"});
+          return {id:rec.id, meta:meta, record:rec, thumbUrl:URL.createObjectURL(thumbBlob)};
+        }).catch(function(){ return null; });
+      });
+      return Promise.all(jobs);
+    }).then(function(list){
+      photos = list.filter(Boolean).sort(function(a,b){ return b.meta.createdAt - a.meta.createdAt; });
+      render();
+    }).catch(function(err){
+      $("photoCount").textContent = "Gagal memuat galeri: " + (err && err.message ? err.message : err);
+    });
+  }
+
+  function filteredPhotos(){
+    var q = searchInput.value.trim().toLowerCase();
+    if (!q) return photos.slice();
+    return photos.filter(function(p){ return (p.meta.name || "").toLowerCase().indexOf(q) !== -1; });
+  }
+
+  function render(){
+    var list = filteredPhotos();
+    var total = photos.length;
+    $("photoCount").textContent = total === 0
+      ? "Belum ada foto"
+      : (list.length !== total
+          ? list.length + " dari " + total + " foto"
+          : total + " foto tersimpan terenkripsi");
+
+    grid.innerHTML = "";
+    list.forEach(function(p){
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "card" + (selected.has(p.id) ? " selected" : "");
+      card.setAttribute("data-photo-id", p.id);
+      card.setAttribute("aria-label", (selectMode ? "Pilih foto " : "Buka foto ") + p.meta.name);
+      card.title = p.meta.name;
+      var check = document.createElement("span");
+      check.className = "check";
+      check.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>';
+      var img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.style.objectPosition = focalCss(photoFocal(p));
+      img.src = p.thumbUrl;
+      card.appendChild(img);
+      card.appendChild(check);
+      card.addEventListener("click", function(){
+        if (selectMode){
+          if (selected.has(p.id)) selected.delete(p.id); else selected.add(p.id);
+          card.classList.toggle("selected", selected.has(p.id));
+          updateSelectBar();
+        } else {
+          openViewer(list, list.indexOf(p));
+        }
+      });
+      grid.appendChild(card);
+    });
+
+    if (list.length === 0){
+      emptyState.classList.remove("hidden");
+      if (total > 0){
+        $("emptyTitle").textContent = "Tidak ada yang cocok";
+        $("emptyText").textContent = "Tidak ada foto bernama seperti itu. Coba kata kunci lain, atau kosongkan pencarian.";
+      } else {
+        $("emptyTitle").textContent = "Galeri masih kosong";
+        $("emptyText").textContent = "Ketuk tombol + untuk menambah foto dari clipboard, file, atau URL. Bisa juga tekan Ctrl+V atau seret file gambar ke sini.";
+      }
+    } else {
+      emptyState.classList.add("hidden");
+    }
+    updateSelectBar();
+    scheduleFocalDetection();
+  }
+
+  searchInput.addEventListener("input", render);
+
+  /* ================= mode pilih ================= */
+  function setSelectMode(on){
+    selectMode = on;
+    document.body.classList.toggle("selecting", on);
+    $("selectBar").classList.toggle("show", on);
+    $("selectModeBtn").innerHTML = on
+      ? '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span>Selesai memilih</span>'
+      : '<svg class="ic" aria-hidden="true"><use href="#i-select"/></svg><span>Pilih</span>';
+    if (!on) selected.clear();
+    updateSelectBar();
+  }
+  function updateSelectBar(){
+    $("selectCount").textContent = selected.size + " foto dipilih";
+    $("deleteSelectedBtn").disabled = selected.size === 0;
+  }
+  $("selectModeBtn").addEventListener("click", function(){
+    setSelectMode(!selectMode);
+    render();
+  });
+  $("cancelSelectBtn").addEventListener("click", function(){
+    setSelectMode(false);
+    render();
+  });
+  $("deleteSelectedBtn").addEventListener("click", function(){
+    var ids = Array.from(selected);
+    if (!ids.length) return;
+    showConfirm(
+      "Hapus " + ids.length + " foto?",
+      "Foto terpilih akan dihapus permanen dari galeri ini. Tindakan ini tidak bisa dibatalkan (kecuali kamu punya file cadangan).",
+      "Ya, Hapus", true
+    ).then(function(ok){
+      if (!ok) return;
+      return Promise.all(ids.map(function(id){ return idbDelete("photos", id); })).then(function(){
+        photos = photos.filter(function(p){
+          if (ids.indexOf(p.id) !== -1){ URL.revokeObjectURL(p.thumbUrl); return false; }
+          return true;
+        });
+        setSelectMode(false);
+        render();
+        updateStorageInfo();
+        toast(ids.length + " foto terhapus.");
+      });
+    });
+  });
+
+  /* ================= tambah foto ================= */
+  function makeThumbnail(bitmap){
+    var MAX = 520;
+    var scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
+    var w = Math.max(1, Math.round(bitmap.width * scale));
+    var h = Math.max(1, Math.round(bitmap.height * scale));
+    var canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#282623";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    return new Promise(function(resolve, reject){
+      canvas.toBlob(function(b){ b ? resolve(b) : reject(new Error("thumbnail gagal")); }, "image/jpeg", 0.82);
+    });
+  }
+
+  function addPhotoBlob(blob, name, source){
+    // Validasi sungguhan: harus bisa didekode sebagai gambar.
+    return createImageBitmap(blob).then(function(bitmap){
+      var width = bitmap.width, height = bitmap.height;
+      return makeThumbnail(bitmap).then(function(thumbBlob){
+        if (bitmap.close) bitmap.close();
+        /* deteksi wajah dari thumbnail, dibatasi waktu agar impor tidak
+           terasa lambat; gagal/timeout = tanpa focal (fallback posisi,
+           dan deteksi malas bisa menyusul sesudah render) */
+        return detectFocalFromBlob(thumbBlob, 1500).then(function(focal){
+        var meta = {
+          name: name || ("foto." + extFromType(blob.type)),
+          size: blob.size,
+          type: blob.type || "image/jpeg",
+          source: source,
+          width: width, height: height,
+          createdAt: Date.now()
+        };
+        if (focal) meta.focal = focal;
+        return Promise.all([
+          blob.arrayBuffer().then(encryptBytes),
+          thumbBlob.arrayBuffer().then(encryptBytes),
+          encryptBytes(new TextEncoder().encode(JSON.stringify(meta)))
+        ]).then(function(parts){
+          var record = {
+            id: uid(),
+            ivData: parts[0].iv, dataCipher: parts[0].cipher,
+            ivThumb: parts[1].iv, thumbCipher: parts[1].cipher,
+            ivMeta: parts[2].iv, metaCipher: parts[2].cipher
+          };
+          return idbPut("photos", record).then(function(){
+            var photo = {id:record.id, meta:meta, record:record, thumbUrl:URL.createObjectURL(thumbBlob)};
+            photos.unshift(photo);
+            return photo;
+          });
+        });
+        });
+      });
+    });
+  }
+
+  function addMany(items, sourceLabel){
+    // items: [{blob, name, source}]
+    if (busy) return Promise.resolve();
+    busy = true;
+    setAddStatus("Menyimpan " + items.length + " foto… (mengenkripsi)", "");
+    var ok = 0, failed = [];
+    var chain = Promise.resolve();
+    items.forEach(function(item){
+      chain = chain.then(function(){
+        return addPhotoBlob(item.blob, item.name, item.source)
+          .then(function(){ ok++; })
+          .catch(function(){ failed.push(item.name || "tanpa nama"); });
+      });
+    });
+    return chain.then(function(){
+      busy = false;
+      render();
+      updateStorageInfo();
+      if (ok && !failed.length){
+        setAddStatus(ok + " foto tersimpan terenkripsi" + (sourceLabel ? " dari " + sourceLabel : "") + ".", "ok");
+      } else if (ok && failed.length){
+        setAddStatus(ok + " foto tersimpan. " + failed.length + " gagal (bukan gambar yang valid / format tidak didukung browser ini): " + failed.join(", "), "err");
+      } else {
+        setAddStatus("Tidak ada foto yang tersimpan. File yang diberikan bukan gambar yang valid, atau formatnya tidak didukung browser ini (mis. HEIC di sebagian browser). Coba format JPG/PNG/WebP.", "err");
+      }
+    });
+  }
+
+  /* --- URL --- */
+  function nameFromUrl(url, blob){
+    try {
+      var path = new URL(url).pathname;
+      var last = decodeURIComponent(path.split("/").filter(Boolean).pop() || "");
+      if (last && /\.[a-z0-9]{2,5}$/i.test(last)) return last;
+      if (last) return last + "." + extFromType(blob.type);
+    } catch(e){}
+    return "foto-dari-url." + extFromType(blob.type);
+  }
+  function addFromUrl(url){
+    if (busy) return;
+    busy = true;
+    closeAddSheet();
+    setAddStatus("Mengambil gambar dari URL…", "");
+    $("urlBtn").disabled = true;
+    fetch(url, {mode:"cors", credentials:"omit"}).then(function(res){
+      if (!res.ok) throw new Error("http-" + res.status);
+      return res.blob();
+    }).then(function(blob){
+      busy = false;
+      $("urlBtn").disabled = false;
+      $("urlInput").value = "";
+      return addMany([{blob:blob, name:nameFromUrl(url, blob), source:"URL"}], "URL");
+    }).catch(function(err){
+      busy = false;
+      $("urlBtn").disabled = false;
+      var httpNote = err && /^http-/.test(err.message)
+        ? "Server menjawab " + err.message.replace("http-", "HTTP ") + ". "
+        : "";
+      setAddStatus(
+        "Gagal mengambil gambar dari URL itu. " + httpNote +
+        "Penyebab paling umum: situs sumber memblokir pengambilan gambar dari situs lain (CORS), atau URL-nya bukan tautan gambar langsung. " +
+        "Jalan pintasnya: buka gambarnya, klik kanan → “Salin gambar”, lalu tekan Ctrl+V di halaman ini. Atau unduh gambarnya lalu upload manual / seret ke sini.",
+        "err"
+      );
+    });
+  }
+  $("urlForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var url = $("urlInput").value.trim();
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)){
+      setAddStatus("URL harus diawali http:// atau https:// dan menunjuk langsung ke file gambar.", "err");
+      return;
+    }
+    addFromUrl(url);
+  });
+
+  /* ================= clipboard: deteksi otomatis =================
+     Pemeriksaan senyap hanya bila izin clipboard-read sudah "granted"
+     (tidak pernah memaksa prompt). Gambar TIDAK pernah disimpan otomatis:
+     hanya ditawarkan lewat pill di atas FAB, simpan atas ketukan pengguna.
+     Gambar yang sudah disimpan/diabaikan tidak ditawarkan lagi (sidik
+     SHA-256 selama sesi). Semua kegagalan ditelan senyap. */
+  function hideClipOffer(){
+    if (clipOffer && clipOffer.thumbUrl) URL.revokeObjectURL(clipOffer.thumbUrl);
+    clipOffer = null;
+    $("clipPill").classList.remove("show");
+    $("addFabBtn").classList.remove("has-clip");
+  }
+  function showClipOffer(offer){
+    hideClipOffer();
+    clipOffer = offer;
+    var thumb = $("clipPillThumb");
+    if (offer.kind === "image" && offer.thumbUrl){
+      thumb.style.objectPosition = "50% 25%";
+      thumb.src = offer.thumbUrl;
+      thumb.classList.remove("hidden");
+      $("clipPillText").textContent = "Gambar di clipboard — ketuk untuk simpan";
+      if (offer.blob){
+        detectFocalFromBlob(offer.blob, 1500).then(function(focal){
+          if (focal && clipOffer === offer) thumb.style.objectPosition = focalCss(focal);
+          else if (clipOffer === offer && thumb.naturalWidth >= thumb.naturalHeight && thumb.naturalWidth > 0){
+            thumb.style.objectPosition = "50% 50%";
+          }
+        });
+      }
+    } else {
+      thumb.removeAttribute("src");
+      thumb.classList.add("hidden");
+      $("clipPillText").textContent = "URL gambar di clipboard — ketuk untuk simpan";
+    }
+    $("clipPill").classList.add("show");
+    $("addFabBtn").classList.add("has-clip");
+  }
+  function rememberHandledBlob(blob){
+    return blob.arrayBuffer().then(sha256Hex).then(function(hash){
+      handledClipHashes.add(hash);
+      if (clipOffer && clipOffer.hash === hash) hideClipOffer();
+    }).catch(function(){});
+  }
+
+  function checkClipboardAuto(){
+    if (!masterKey || busy || clipCheckInFlight) return;
+    if (!navigator.clipboard || !navigator.clipboard.read) return;
+    if (!navigator.permissions || !navigator.permissions.query) return;
+    clipCheckInFlight = true;
+    navigator.permissions.query({name:"clipboard-read"}).then(function(status){
+      if (!status || status.state !== "granted") return null; // jangan paksa prompt
+      return navigator.clipboard.read();
+    }).then(function(items){
+      if (!items || !masterKey) return null;
+      var imgItem = null, imgType = null, textItem = null;
+      items.forEach(function(item){
+        var t = item.types.filter(function(x){ return x.indexOf("image/") === 0; })[0];
+        if (t && !imgItem){ imgItem = item; imgType = t; }
+        if (!textItem && item.types.indexOf("text/plain") !== -1) textItem = item;
+      });
+      if (imgItem){
+        return imgItem.getType(imgType).then(function(blob){
+          return blob.arrayBuffer().then(sha256Hex).then(function(hash){
+            if (handledClipHashes.has(hash)) return;
+            if (clipOffer && clipOffer.hash === hash) return;
+            showClipOffer({kind:"image", blob:blob, hash:hash, thumbUrl:URL.createObjectURL(blob)});
+          });
+        });
+      }
+      if (textItem){
+        return textItem.getType("text/plain").then(function(blob){ return blob.text(); })
+          .then(function(text){
+            text = (text || "").trim();
+            if (!/^https?:\/\/\S+$/i.test(text)) return null;
+            return sha256Hex(new TextEncoder().encode(text)).then(function(hash){
+              if (handledClipHashes.has(hash)) return;
+              if (clipOffer && clipOffer.hash === hash) return;
+              showClipOffer({kind:"url", url:text, hash:hash});
+            });
+          });
+      }
+      return null;
+    }).catch(function(){
+      /* izin ditolak / tidak didukung: senyap, tanpa toast berulang */
+    }).then(function(){
+      clipCheckInFlight = false;
+    });
+  }
+  window.addEventListener("focus", checkClipboardAuto);
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible") checkClipboardAuto();
+  });
+
+  $("clipPillBtn").addEventListener("click", function(){
+    if (!clipOffer || busy) return;
+    var offer = clipOffer;
+    handledClipHashes.add(offer.hash);
+    hideClipOffer();
+    if (offer.kind === "image"){
+      addMany([{
+        blob: offer.blob,
+        name: "tempelan-clipboard-" + new Date().toISOString().slice(0,19).replace(/[:T]/g,"-") + "." + extFromType(offer.blob.type),
+        source: "Clipboard"
+      }], "clipboard");
+    } else {
+      addFromUrl(offer.url);
+    }
+  });
+  $("clipPillDismiss").addEventListener("click", function(){
+    if (clipOffer) handledClipHashes.add(clipOffer.hash);
+    hideClipOffer();
+  });
+
+  /* --- clipboard manual (atas ketukan pengguna di sheet) --- */
+  $("pasteBtn").addEventListener("click", function(){
+    closeAddSheet();
+    if (!navigator.clipboard || !navigator.clipboard.read){
+      setAddStatus("Browser ini tidak mengizinkan tombol tempel membaca clipboard. Tekan Ctrl+V saja di halaman ini — itu tetap berfungsi.", "err");
+      return;
+    }
+    navigator.clipboard.read().then(function(items){
+      var jobs = [];
+      items.forEach(function(item){
+        var imgType = item.types.filter(function(t){ return t.indexOf("image/") === 0; })[0];
+        if (imgType){
+          jobs.push(item.getType(imgType).then(function(blob){
+            rememberHandledBlob(blob);
+            return {blob:blob, name:"tempelan-clipboard-" + new Date().toISOString().slice(0,19).replace(/[:T]/g,"-") + "." + extFromType(blob.type), source:"Clipboard"};
+          }));
+        }
+      });
+      if (jobs.length) return Promise.all(jobs).then(function(list){ return addMany(list, "clipboard"); });
+      // tidak ada gambar: mungkin teks URL
+      if (navigator.clipboard.readText){
+        return navigator.clipboard.readText().then(function(text){
+          text = (text || "").trim();
+          if (/^https?:\/\/\S+$/i.test(text)) addFromUrl(text);
+          else setAddStatus("Clipboard tidak berisi gambar (atau URL gambar). Salin dulu gambarnya, lalu coba lagi / tekan Ctrl+V.", "err");
+        });
+      }
+      setAddStatus("Clipboard tidak berisi gambar. Salin dulu gambarnya, lalu coba lagi / tekan Ctrl+V.", "err");
+    }).catch(function(){
+      setAddStatus("Izin membaca clipboard ditolak browser. Tekan Ctrl+V di halaman ini sebagai gantinya — cara itu tidak butuh izin khusus.", "err");
+    });
+  });
+
+  document.addEventListener("paste", function(e){
+    if (!masterKey) return;
+    var target = e.target;
+    if (target && target.closest && target.closest("input, textarea")) return; // biarkan tempel teks biasa
+    var cd = e.clipboardData;
+    if (!cd) return;
+    var files = [];
+    if (cd.files && cd.files.length){
+      Array.prototype.forEach.call(cd.files, function(f){
+        if (f.type.indexOf("image/") === 0) files.push(f);
+      });
+    }
+    if (files.length){
+      e.preventDefault();
+      files.forEach(rememberHandledBlob);
+      addMany(files.map(function(f){
+        return {blob:f, name:f.name && f.name !== "image.png" ? f.name : "tempelan-clipboard-" + Date.now() + "." + extFromType(f.type), source:"Clipboard"};
+      }), "clipboard");
+      return;
+    }
+    var text = (cd.getData("text") || "").trim();
+    if (/^https?:\/\/\S+$/i.test(text)){
+      e.preventDefault();
+      addFromUrl(text);
+    }
+  });
+
+  /* --- upload & seret-letakkan --- */
+  $("uploadBtn").addEventListener("click", function(){
+    closeAddSheet();
+    $("fileInput").click();
+  });
+  $("fileInput").addEventListener("change", function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = "";
+    if (!files.length) return;
+    addMany(files.map(function(f){ return {blob:f, name:f.name, source:"Upload"}; }), "upload");
+  });
+
+  var dragDepth = 0;
+  document.addEventListener("dragenter", function(e){
+    if (!masterKey) return;
+    e.preventDefault();
+    dragDepth++;
+    $("dropOverlay").classList.add("show");
+  });
+  document.addEventListener("dragover", function(e){ if (masterKey) e.preventDefault(); });
+  document.addEventListener("dragleave", function(e){
+    if (!masterKey) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) $("dropOverlay").classList.remove("show");
+  });
+  document.addEventListener("drop", function(e){
+    if (!masterKey) return;
+    e.preventDefault();
+    dragDepth = 0;
+    $("dropOverlay").classList.remove("show");
+    var files = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []);
+    if (!files.length) return;
+    addMany(files.map(function(f){ return {blob:f, name:f.name, source:"Upload"}; }), "seret & letakkan");
+  });
+
+  /* ================= penampil + zoom =================
+     Zoom ala galeri HP dengan Pointer Events (sentuh + mouse satu kode):
+     cubit dua jari 1x–5x, ketuk/klik dua kali toggle 1x <-> 2,5x di titik
+     ketukan, roda mouse zoom di kursor, seret untuk pan saat zoom >1x,
+     geser (swipe) ganti foto hanya saat 1x. Transform translate+scale;
+     transisi halus hanya untuk double-tap/reset/keyboard. */
+  var ZOOM_MIN = 1, ZOOM_MAX = 5, ZOOM_DOUBLE_TAP = 2.5;
+  function viewerStageEl(){ return $("viewerStage"); }
+  function clampZoomPan(){
+    var stage = viewerStageEl(), img = $("viewerImg");
+    var sw = stage.clientWidth, sh = stage.clientHeight;
+    var iw = img.clientWidth, ih = img.clientHeight;
+    if (!sw || !sh || !iw || !ih){ zoomTx = 0; zoomTy = 0; return; }
+    var maxTx = Math.max(0, (iw * zoomScale - sw) / 2);
+    var maxTy = Math.max(0, (ih * zoomScale - sh) / 2);
+    zoomTx = Math.min(maxTx, Math.max(-maxTx, zoomTx));
+    zoomTy = Math.min(maxTy, Math.max(-maxTy, zoomTy));
+  }
+  function applyZoom(animate, showIndicator){
+    if (zoomScale <= ZOOM_MIN + 0.001){ zoomScale = 1; zoomTx = 0; zoomTy = 0; }
+    clampZoomPan();
+    var img = $("viewerImg"), stage = viewerStageEl();
+    img.classList.toggle("zoom-anim", !!animate);
+    img.style.transform = "translate(" + zoomTx + "px," + zoomTy + "px) scale(" + zoomScale + ")";
+    stage.classList.toggle("zoomed", zoomScale > 1.01);
+    if (showIndicator){
+      var ind = $("zoomIndicator");
+      ind.textContent = Math.round(zoomScale * 100) + "%";
+      ind.classList.add("show");
+      clearTimeout(zoomIndicatorTimer);
+      zoomIndicatorTimer = setTimeout(function(){ ind.classList.remove("show"); }, 900);
+    }
+  }
+  function resetZoom(animate){
+    zoomScale = 1; zoomTx = 0; zoomTy = 0;
+    applyZoom(animate, false);
+    $("zoomIndicator").classList.remove("show");
+  }
+  /* Zoom ke skala baru sambil menjaga titik gambar di bawah (px,py)
+     (koordinat klien) tetap di tempatnya. */
+  function zoomToPoint(newScale, px, py, animate){
+    var stage = viewerStageEl();
+    var rect = stage.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    var qx = (px - cx - zoomTx) / zoomScale;
+    var qy = (py - cy - zoomTy) / zoomScale;
+    zoomScale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, newScale));
+    zoomTx = px - cx - zoomScale * qx;
+    zoomTy = py - cy - zoomScale * qy;
+    applyZoom(animate, true);
+  }
+  function toggleZoomAt(px, py){
+    if (zoomScale > 1.01) resetZoom(true);
+    else zoomToPoint(ZOOM_DOUBLE_TAP, px, py, true);
+    var ind = $("zoomIndicator");
+    ind.textContent = Math.round(zoomScale * 100) + "%";
+    ind.classList.add("show");
+    clearTimeout(zoomIndicatorTimer);
+    zoomIndicatorTimer = setTimeout(function(){ ind.classList.remove("show"); }, 900);
+  }
+
+  (function initViewerZoom(){
+    var stage = viewerStageEl();
+    var pointers = new Map();
+    var pinch = null;        // {dist, scale, qx, qy}
+    var drag = null;         // {x, y, tx, ty, t, moved, pinched}
+    var lastTap = null;      // {t, x, y}
+    var lastToggleAt = 0;
+    var suppressClickUntil = 0;
+    var downOnStage = false; // pointer capture mengubah target klik jadi stage,
+                             // jadi ingat target asli saat pointerdown
+
+    stage.addEventListener("pointerdown", function(e){
+      if (e.target.closest && e.target.closest(".nav-arrow")) return;
+      downOnStage = (e.target === stage);
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      try { stage.setPointerCapture(e.pointerId); } catch(err){}
+      pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if (pointers.size === 2){
+        var pts = Array.from(pointers.values());
+        var mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+        var rect = stage.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        pinch = {
+          dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
+          scale: zoomScale,
+          qx: (mx - cx - zoomTx) / zoomScale,
+          qy: (my - cy - zoomTy) / zoomScale
+        };
+        if (drag) drag.pinched = true;
+        $("viewerImg").classList.remove("zoom-anim");
+      } else if (pointers.size === 1){
+        drag = {x:e.clientX, y:e.clientY, tx:zoomTx, ty:zoomTy, t:Date.now(), moved:0, pinched:false};
+      }
+    });
+
+    stage.addEventListener("pointermove", function(e){
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if (pinch && pointers.size >= 2){
+        e.preventDefault();
+        var pts = Array.from(pointers.values());
+        var mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+        var dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        var rect = stage.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        zoomScale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, pinch.scale * dist / pinch.dist));
+        zoomTx = mx - cx - zoomScale * pinch.qx;
+        zoomTy = my - cy - zoomScale * pinch.qy;
+        applyZoom(false, true);
+      } else if (drag && pointers.size === 1){
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+        if (zoomScale > 1.01){
+          e.preventDefault();
+          zoomTx = drag.tx + dx;
+          zoomTy = drag.ty + dy;
+          applyZoom(false, false);
+        }
+      }
+    });
+
+    function endPointer(e){
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (pinch && pointers.size < 2){
+        pinch = null;
+        suppressClickUntil = Date.now() + 350;
+        /* satu jari tersisa: mulai drag baru dari posisi sekarang agar tidak melompat */
+        var rest = Array.from(pointers.values())[0];
+        drag = rest
+          ? {x:rest.x, y:rest.y, tx:zoomTx, ty:zoomTy, t:Date.now(), moved:99, pinched:true}
+          : null;
+        return;
+      }
+      if (pointers.size > 0) return;
+      var d = drag;
+      drag = null;
+      if (!d || d.pinched) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      var dt = Date.now() - d.t;
+      if (d.moved > 10) suppressClickUntil = Date.now() + 350;
+      /* swipe ganti foto, hanya saat tidak zoom */
+      if (zoomScale <= 1.01 && dt < 600 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5){
+        suppressClickUntil = Date.now() + 350;
+        lastTap = null;
+        viewerStep(dx < 0 ? 1 : -1);
+        return;
+      }
+      /* ketuk/klik dua kali */
+      if (dt < 350 && d.moved <= 10){
+        var now = Date.now();
+        if (lastTap && now - lastTap.t < 350 &&
+            Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 48){
+          lastTap = null;
+          lastToggleAt = now;
+          suppressClickUntil = now + 350;
+          toggleZoomAt(e.clientX, e.clientY);
+        } else {
+          lastTap = {t:now, x:e.clientX, y:e.clientY};
+        }
+      }
+    }
+    stage.addEventListener("pointerup", endPointer);
+    stage.addEventListener("pointercancel", endPointer);
+
+    /* klik dua kali sintetis (bila tidak lewat pointer di atas) */
+    stage.addEventListener("dblclick", function(e){
+      e.preventDefault();
+      if (Date.now() - lastToggleAt < 600) return;
+      lastToggleAt = Date.now();
+      toggleZoomAt(e.clientX, e.clientY);
+    });
+
+    stage.addEventListener("wheel", function(e){
+      if (!$("viewer").classList.contains("show")) return;
+      e.preventDefault();
+      var factor = Math.exp(-e.deltaY * 0.0015);
+      zoomToPoint(zoomScale * factor, e.clientX, e.clientY, false);
+    }, {passive:false});
+
+    stage.addEventListener("click", function(e){
+      if (Date.now() < suppressClickUntil) return;
+      if (zoomScale > 1.01) return;
+      if (downOnStage && e.target === stage) closeViewer();
+    });
+
+    $("viewerImg").addEventListener("load", function(){ applyZoom(false, false); });
+    window.addEventListener("resize", function(){
+      if ($("viewer").classList.contains("show")) applyZoom(false, false);
+    });
+  })();
+
+  function openViewer(list, index){
+    viewerList = list;
+    viewerIndex = index;
+    $("viewer").classList.add("show");
+    showViewerPhoto();
+  }
+  function closeViewer(){
+    resetZoom(false);
+    $("viewer").classList.remove("show");
+    if (viewerUrl) URL.revokeObjectURL(viewerUrl);
+    viewerUrl = null; viewerBlob = null; viewerList = []; viewerIndex = -1;
+  }
+  function showViewerPhoto(){
+    var p = viewerList[viewerIndex];
+    if (!p){ closeViewer(); return; }
+    resetZoom(false);
+    $("viewerName").textContent = p.meta.name;
+    $("viewerMeta").textContent =
+      (p.meta.source || "") + " • " + fmtBytes(p.meta.size) +
+      (p.meta.width ? " • " + p.meta.width + "×" + p.meta.height : "") +
+      " • " + fmtDate(p.meta.createdAt);
+    $("viewerCount").textContent = (viewerIndex + 1) + " / " + viewerList.length;
+    $("prevBtn").style.visibility = viewerList.length > 1 ? "visible" : "hidden";
+    $("nextBtn").style.visibility = viewerList.length > 1 ? "visible" : "hidden";
+    var img = $("viewerImg"), loading = $("viewerLoading");
+    img.classList.add("hidden");
+    loading.classList.remove("hidden");
+    loading.textContent = "Membuka enkripsi foto…";
+    if (viewerUrl) URL.revokeObjectURL(viewerUrl);
+    viewerUrl = null; viewerBlob = null;
+    decryptBytes(p.record.ivData, p.record.dataCipher).then(function(buf){
+      if (viewerList[viewerIndex] !== p) return; // sudah pindah foto
+      viewerBlob = new Blob([buf], {type:p.meta.type || "image/jpeg"});
+      viewerUrl = URL.createObjectURL(viewerBlob);
+      img.src = viewerUrl;
+      img.alt = p.meta.name;
+      img.classList.remove("hidden");
+      loading.classList.add("hidden");
+    }).catch(function(){
+      loading.textContent = "Foto ini gagal dibuka enkripsinya (data rusak?).";
+    });
+  }
+  function viewerStep(delta){
+    if (!viewerList.length) return;
+    if (zoomScale > 1.01) return; /* ganti foto nonaktif selama zoom */
+    viewerIndex = (viewerIndex + delta + viewerList.length) % viewerList.length;
+    showViewerPhoto();
+  }
+  $("prevBtn").addEventListener("click", function(){ viewerStep(-1); });
+  $("nextBtn").addEventListener("click", function(){ viewerStep(1); });
+  $("viewerCloseBtn").addEventListener("click", closeViewer);
+  document.addEventListener("keydown", function(e){
+    if (!$("viewer").classList.contains("show")) return;
+    if ($("confirmOverlay").classList.contains("show") || $("pinOverlay").classList.contains("show")) return;
+    if (e.key === "Escape") closeViewer();
+    else if (e.key === "ArrowLeft") viewerStep(-1);
+    else if (e.key === "ArrowRight") viewerStep(1);
+    else if (e.key === "+" || e.key === "="){
+      var r = viewerStageEl().getBoundingClientRect();
+      zoomToPoint(zoomScale * 1.25, r.left + r.width / 2, r.top + r.height / 2, true);
+    }
+    else if (e.key === "-" || e.key === "_"){
+      var r2 = viewerStageEl().getBoundingClientRect();
+      zoomToPoint(zoomScale / 1.25, r2.left + r2.width / 2, r2.top + r2.height / 2, true);
+    }
+    else if (e.key === "0") resetZoom(true);
+  });
+
+  $("viewerDownloadBtn").addEventListener("click", function(){
+    var p = viewerList[viewerIndex];
+    if (!p || !viewerBlob) return;
+    showConfirm(
+      "Unduh file asli?",
+      "File yang diunduh TIDAK terenkripsi — siapa pun yang membuka folder unduhanmu bisa melihatnya. Lanjutkan hanya kalau memang perlu.",
+      "Ya, Unduh", false
+    ).then(function(ok){
+      if (!ok) return;
+      var a = document.createElement("a");
+      a.href = viewerUrl;
+      a.download = p.meta.name || "foto";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast("Foto asli diunduh (tidak terenkripsi).");
+    });
+  });
+
+  $("viewerDeleteBtn").addEventListener("click", function(){
+    var p = viewerList[viewerIndex];
+    if (!p) return;
+    showConfirm(
+      "Hapus foto ini?",
+      "“" + p.meta.name + "” akan dihapus permanen dari galeri ini. Tindakan ini tidak bisa dibatalkan (kecuali kamu punya file cadangan).",
+      "Ya, Hapus", true
+    ).then(function(ok){
+      if (!ok) return;
+      return idbDelete("photos", p.id).then(function(){
+        photos = photos.filter(function(x){ return x.id !== p.id; });
+        URL.revokeObjectURL(p.thumbUrl);
+        selected.delete(p.id);
+        viewerList.splice(viewerIndex, 1);
+        render();
+        updateStorageInfo();
+        toast("Foto terhapus.");
+        if (!viewerList.length) closeViewer();
+        else {
+          if (viewerIndex >= viewerList.length) viewerIndex = viewerList.length - 1;
+          showViewerPhoto();
+        }
+      });
+    });
+  });
+
+  /* ================= modal konfirmasi ================= */
+  function showConfirm(title, body, okLabel, danger){
+    $("confirmTitle").textContent = title;
+    $("confirmBody").textContent = body;
+    var okBtn = $("confirmOkBtn");
+    okBtn.textContent = okLabel || "Ya, Lanjutkan";
+    okBtn.className = "btn " + (danger ? "danger" : "primary");
+    $("confirmOverlay").classList.add("show");
+    return new Promise(function(resolve){ confirmResolve = resolve; });
+  }
+  function settleConfirm(val){
+    $("confirmOverlay").classList.remove("show");
+    if (confirmResolve){ var r = confirmResolve; confirmResolve = null; r(val); }
+  }
+  $("confirmOkBtn").addEventListener("click", function(){ settleConfirm(true); });
+  $("confirmCancelBtn").addEventListener("click", function(){ settleConfirm(false); });
+  $("confirmOverlay").addEventListener("click", function(e){
+    if (e.target === $("confirmOverlay")) settleConfirm(false);
+  });
+
+  /* ================= ganti PIN ================= */
+  function openPinModal(){
+    $("pinError").textContent = "";
+    $("oldPinInput").value = ""; $("newPinInput").value = ""; $("confirmPinInput").value = "";
+    $("pinOverlay").classList.add("show");
+    setTimeout(function(){ $("oldPinInput").focus(); }, 60);
+  }
+  function closePinModal(){ $("pinOverlay").classList.remove("show"); }
+  $("changePinBtn").addEventListener("click", openPinModal);
+  $("bannerChangePinBtn").addEventListener("click", openPinModal);
+  $("pinCancelBtn").addEventListener("click", closePinModal);
+  $("pinOverlay").addEventListener("click", function(e){
+    if (e.target === $("pinOverlay")) closePinModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    if ($("pinOverlay").classList.contains("show")) closePinModal();
+    else if ($("confirmOverlay").classList.contains("show")) settleConfirm(false);
+  });
+
+  $("pinForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var oldPin = $("oldPinInput").value.trim();
+    var newPin = $("newPinInput").value.trim();
+    var confirmPin = $("confirmPinInput").value.trim();
+    var errEl = $("pinError");
+    function fail(msg){ errEl.textContent = msg; }
+    if (!/^\d{4,12}$/.test(newPin)) return fail("PIN baru harus 4–12 angka.");
+    if (newPin === DEFAULT_PIN) return fail("PIN baru tidak boleh PIN bawaan 123456. Pilih yang lain ya.");
+    if (newPin !== confirmPin) return fail("Ulangi PIN baru tidak sama. Coba ketik lagi pelan-pelan.");
+    if (newPin === oldPin) return fail("PIN baru sama dengan PIN lama. Pilih yang berbeda.");
+
+    var saveBtn = $("pinSaveBtn");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Menyimpan…";
+    idbGet("meta", "vault").then(function(meta){
+      // Verifikasi PIN lama: harus berhasil membuka bungkus kunci.
+      return unwrapMaster(oldPin, meta);
+    }).then(function(){
+      return wrapMaster(newPin);
+    }).then(function(w){
+      return idbPut("meta", {id:"vault", salt:w.salt, ivWrap:w.ivWrap, wrappedKey:w.wrappedKey, isDefault:false});
+    }).then(function(){
+      isDefaultPin = false;
+      $("defaultPinBanner").classList.add("hidden");
+      closePinModal();
+      toast("PIN berhasil diganti. Ingat PIN barumu ya.");
+    }).catch(function(){
+      fail("PIN lama salah. PIN belum diganti.");
+    }).finally(function(){
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Simpan PIN Baru";
+    });
+  });
+
+  /* ================= cadangan & pulihkan ================= */
+  $("backupBtn").addEventListener("click", function(){
+    Promise.all([idbGet("meta", "vault"), idbGetAll("photos")]).then(function(parts){
+      var meta = parts[0], records = parts[1];
+      var payload = {
+        format: "galeri-pribadi-cadangan",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        note: "Seluruh isi file ini terenkripsi. Membukanya butuh PIN yang berlaku saat cadangan dibuat.",
+        meta: {
+          salt: bufToB64(meta.salt),
+          ivWrap: bufToB64(meta.ivWrap),
+          wrappedKey: bufToB64(meta.wrappedKey),
+          isDefault: !!meta.isDefault
+        },
+        photos: records.map(function(r){
+          return {
+            id: r.id,
+            ivData: bufToB64(r.ivData), dataCipher: bufToB64(r.dataCipher),
+            ivThumb: bufToB64(r.ivThumb), thumbCipher: bufToB64(r.thumbCipher),
+            ivMeta: bufToB64(r.ivMeta), metaCipher: bufToB64(r.metaCipher)
+          };
+        })
+      };
+      var blob = new Blob([JSON.stringify(payload)], {type:"application/json"});
+      var d = new Date();
+      var stamp = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0") +
+                  "-" + String(d.getHours()).padStart(2,"0") + String(d.getMinutes()).padStart(2,"0");
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "galeri-pribadi-cadangan-" + stamp + ".json";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      toast("Cadangan terenkripsi diunduh (" + records.length + " foto). Simpan file + PIN-nya baik-baik.");
+    }).catch(function(err){
+      toast("Cadangan gagal: " + (err && err.message ? err.message : err));
+    });
+  });
+
+  $("restoreBtn").addEventListener("click", function(){ $("restoreInput").click(); });
+  $("restoreInput").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    file.text().then(function(text){
+      var data;
+      try { data = JSON.parse(text); } catch(err){ throw new Error("bukan-json"); }
+      if (!data || data.format !== "galeri-pribadi-cadangan" || !data.meta || !Array.isArray(data.photos)){
+        throw new Error("format-salah");
+      }
+      return showConfirm(
+        "Pulihkan cadangan ini?",
+        "Isi galeri saat ini (" + photos.length + " foto) akan DIGANTI seluruhnya dengan isi cadangan (" +
+        data.photos.length + " foto). Setelah dipulihkan, galeri akan terkunci dan hanya bisa dibuka dengan PIN yang berlaku saat cadangan itu dibuat. " +
+        "Kalau ragu, batalkan dan buat cadangan galeri saat ini dulu.",
+        "Ya, Ganti & Pulihkan", true
+      ).then(function(ok){
+        if (!ok) return null;
+        return new Promise(function(resolve, reject){
+          var tx = db.transaction(["meta","photos"], "readwrite");
+          tx.oncomplete = resolve;
+          tx.onerror = function(){ reject(tx.error); };
+          var metaStore = tx.objectStore("meta");
+          var photoStore = tx.objectStore("photos");
+          metaStore.clear();
+          photoStore.clear();
+          metaStore.put({
+            id: "vault",
+            salt: b64ToBuf(data.meta.salt),
+            ivWrap: b64ToBuf(data.meta.ivWrap),
+            wrappedKey: b64ToBuf(data.meta.wrappedKey),
+            isDefault: !!data.meta.isDefault
+          });
+          data.photos.forEach(function(r){
+            photoStore.put({
+              id: r.id,
+              ivData: b64ToBuf(r.ivData), dataCipher: b64ToBuf(r.dataCipher),
+              ivThumb: b64ToBuf(r.ivThumb), thumbCipher: b64ToBuf(r.thumbCipher),
+              ivMeta: b64ToBuf(r.ivMeta), metaCipher: b64ToBuf(r.metaCipher)
+            });
+          });
+        }).then(function(){
+          isDefaultPin = !!data.meta.isDefault;
+          showLock("Cadangan dipulihkan. Masuk dengan PIN yang berlaku saat cadangan dibuat.", true);
+        });
+      });
+    }).catch(function(err){
+      if (err && (err.message === "bukan-json" || err.message === "format-salah")){
+        toast("File itu bukan cadangan Galeri Pribadi yang valid.");
+      } else {
+        toast("Pemulihan gagal: " + (err && err.message ? err.message : err));
+      }
+    });
+  });
+
+  /* ================= penyimpanan ================= */
+  function updateStorageInfo(){
+    var el = $("storageInfo");
+    if (!navigator.storage || !navigator.storage.estimate){
+      el.textContent = "";
+      return;
+    }
+    navigator.storage.estimate().then(function(est){
+      var txt = "Penyimpanan situs ini: ±" + fmtBytes(est.usage || 0);
+      if (est.quota) txt += " dari kuota ±" + fmtBytes(est.quota);
+      txt += ". Foto terenkripsi per browser & alamat situs ini — cadangkan berkala.";
+      el.textContent = txt;
+    }).catch(function(){ el.textContent = ""; });
+  }
+
+  /* ================= mulai ================= */
+  function init(){
+    if (!window.crypto || !crypto.subtle || !window.indexedDB){
+      lockScreen.classList.remove("hidden");
+      lockMsg.className = "lock-msg";
+      lockMsg.textContent = "Browser ini tidak mendukung enkripsi WebCrypto / IndexedDB yang dibutuhkan galeri. Coba browser modern lewat alamat https.";
+      unlockBtn.disabled = true;
+      return;
+    }
+    if (navigator.storage && navigator.storage.persist){
+      navigator.storage.persist().catch(function(){});
+    }
+    openDb().then(function(d){
+      db = d;
+      return idbGet("meta", "vault");
+    }).then(function(meta){
+      if (!meta){
+        // Pertama kali dibuka: buat brankas dengan PIN bawaan, langsung masuk
+        // dengan peringatan ringkas untuk segera menggantinya.
+        return createVaultDefault().then(enterApp).then(function(){
+          toast("Galeri baru dibuat. PIN awal 123456 — segera ganti ya.");
+        });
+      }
+      isDefaultPin = !!meta.isDefault;
+      showLock();
+    }).catch(function(err){
+      lockScreen.classList.remove("hidden");
+      lockMsg.className = "lock-msg";
+      lockMsg.textContent = "Gagal membuka penyimpanan galeri: " + (err && err.message ? err.message : err);
+    });
+  }
+  init();
+})();
+</script>
+</body>
+</html>

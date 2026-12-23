@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cadangan untuk API < 26: vector yang sama, tanpa PNG.
+     Di API >= 26 varian mipmap-anydpi-v26 (adaptive-icon) yang menang. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background" />
+    <item android:drawable="@drawable/ic_launcher_foreground" />
+</layer-list>

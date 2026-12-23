@@ -1,0 +1,43 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.kreasiapps.galeripribadi"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.kreasiapps.galeripribadi"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        debug {
+            // Ditandatangani kunci debug bawaan Android SDK.
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ["/META-INF/{AL2.0,LGPL2.1}"]
+        }
+    }
+}
+
+// Tanpa dependensi apa pun: Java murni + WebView bawaan Android,
+// sehingga build bisa sepenuhnya offline.
+dependencies {
+}
