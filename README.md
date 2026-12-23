@@ -1,4 +1,4 @@
-# Galeri Pribadi Android (APK v1.0)
+# Galeri Pribadi Android (APK v1.0.1)
 
 Wrapper WebView offline untuk Galeri Pribadi: galeri foto terenkripsi
 AES-GCM ber-PIN (PIN awal `123456`, segera ganti), sama persis dengan
@@ -8,7 +8,7 @@ dari origin `https://appassets.androidplatform.net` agar WebCrypto dan
 IndexedDB berfungsi sebagai secure context.
 
 - applicationId: `com.kreasiapps.galeripribadi`
-- versionCode 1, versionName `1.0`, minSdk 23, targetSdk 34
+- versionCode 2, versionName `1.0.1`, minSdk 23, targetSdk 34
 - Java murni, tanpa AndroidX/Kotlin/dependensi apa pun.
 - Satu-satunya izin: `INTERNET` (untuk tambah foto dari URL).
   Tidak ada izin storage/kamera; file dipilih lewat pemilih sistem.
@@ -61,7 +61,7 @@ export GRADLE_USER_HOME=~/workspace/android-toolchain/gradle-home
 
 ## Catatan tanda tangan
 
-APK v1.0 ditandatangani **kunci debug** bawaan Android SDK. Itu cukup
+APK v1.0.1 ditandatangani **kunci debug** bawaan Android SDK. Itu cukup
 untuk dipasang manual (sideload), tetapi:
 
 - Update berikutnya harus ditandatangani kunci yang sama agar bisa

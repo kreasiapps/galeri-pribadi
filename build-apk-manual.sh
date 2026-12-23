@@ -33,8 +33,8 @@ sed 's|<manifest |<manifest package="com.kreasiapps.galeripribadi" |' \
   -A app/src/main/assets \
   --min-sdk-version 23 \
   --target-sdk-version 34 \
-  --version-code 1 \
-  --version-name 1.0 \
+  --version-code 2 \
+  --version-name 1.0.1 \
   "$OUT/compiled/res.zip"
 
 echo "== javac =="
@@ -71,6 +71,6 @@ echo "== apksigner (kunci debug) =="
 "$BT/apksigner" sign \
   --ks "$DEBUG_KS" --ks-pass pass:android --key-pass pass:android \
   --ks-key-alias androiddebugkey \
-  --out "$OUT/galeri-pribadi-v1.0.apk" "$OUT/aligned.apk"
+  --out "$OUT/galeri-pribadi-v1.0.1.apk" "$OUT/aligned.apk"
 
-echo "APK: $OUT/galeri-pribadi-v1.0.apk"
+echo "APK: $OUT/galeri-pribadi-v1.0.1.apk"

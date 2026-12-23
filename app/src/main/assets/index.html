@@ -120,13 +120,6 @@
     text-align:center; font-size:26px; letter-spacing:.45em; padding-left:.45em;
     font-weight:700; height:58px; border-radius:14px; background:var(--surface);
   }
-  .keypad{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:16px}
-  .keypad button{
-    height:52px; border-radius:14px; border:1px solid var(--border);
-    background:var(--surface); color:var(--text); font-size:19px; font-weight:600;
-  }
-  .keypad button:hover{border-color:var(--accent); background:var(--accent-soft)}
-  .keypad .key-aux{font-size:13px; color:var(--muted)}
   #unlockBtn{width:100%; margin-top:16px; min-height:52px; font-size:16px; border-radius:14px}
   .lock-msg{min-height:22px; margin:14px 0 0; font-size:14px; color:var(--danger); line-height:1.5}
   .lock-msg.info{color:var(--accent-strong)}
@@ -452,21 +445,7 @@
     <h1>Galeri Pribadi</h1>
     <p class="sub">Foto-foto di sini tersimpan terenkripsi.<br/>Masukkan PIN untuk membukanya.</p>
     <input id="pinInput" class="field" type="password" inputmode="numeric" pattern="[0-9]*"
-           maxlength="12" placeholder="••••••" aria-label="PIN" autocomplete="off" />
-    <div class="keypad" id="keypad" aria-label="Papan angka PIN">
-      <button type="button" data-key="1">1</button>
-      <button type="button" data-key="2">2</button>
-      <button type="button" data-key="3">3</button>
-      <button type="button" data-key="4">4</button>
-      <button type="button" data-key="5">5</button>
-      <button type="button" data-key="6">6</button>
-      <button type="button" data-key="7">7</button>
-      <button type="button" data-key="8">8</button>
-      <button type="button" data-key="9">9</button>
-      <button type="button" data-key="clear" class="key-aux">Hapus</button>
-      <button type="button" data-key="0">0</button>
-      <button type="button" data-key="back" class="key-aux" aria-label="Hapus satu angka">⌫</button>
-    </div>
+           maxlength="12" placeholder="••••••" aria-label="PIN" autocomplete="off" autofocus />
     <button type="submit" class="btn primary" id="unlockBtn">
       <svg class="ic" aria-hidden="true"><use href="#i-key"/></svg> Buka Galeri
     </button>
@@ -928,16 +907,6 @@
       unlockBtn.disabled = false;
       unlockBtn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-key"/></svg> Buka Galeri';
     });
-  });
-
-  $("keypad").addEventListener("click", function(e){
-    var btn = e.target.closest("button[data-key]");
-    if (!btn) return;
-    var k = btn.getAttribute("data-key");
-    if (k === "clear") pinInput.value = "";
-    else if (k === "back") pinInput.value = pinInput.value.slice(0, -1);
-    else if (pinInput.value.length < 12) pinInput.value += k;
-    pinInput.focus();
   });
 
   $("lockBtn").addEventListener("click", function(){
