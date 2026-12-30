@@ -346,8 +346,8 @@
   #viewer .btn.danger{color:#fda29b}
   #viewer .btn.danger:hover{background:rgba(180,35,24,.25); border-color:#fda29b}
   .viewer-stage{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:4px 12px; position:relative; overflow:hidden; touch-action:none}
-  .viewer-stage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; will-change:transform}
-  .viewer-stage img.zoom-anim{transition:transform .28s ease}
+  .viewer-stage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; flex:none}
+  .viewer-stage img.zoom-anim{transition:width .28s ease, height .28s ease, transform .28s ease}
   .viewer-stage.zoomed{cursor:grab}
   .viewer-stage.zoomed:active{cursor:grabbing}
   .viewer-stage.zoomed .nav-arrow{display:none}
@@ -690,7 +690,9 @@
 
   /* zoom penampil */
   var zoomScale = 1, zoomTx = 0, zoomTy = 0;
+  var zoomBaseW = 0, zoomBaseH = 0;   /* ukuran dasar foto saat pas layar (1x) */
   var zoomIndicatorTimer = null;
+  var zoomFitClearTimer = null;
 
   /* ================= util ================= */
   function fmtBytes(n){
@@ -1582,26 +1584,88 @@
      Zoom ala galeri HP dengan Pointer Events (sentuh + mouse satu kode):
      cubit dua jari 1x–5x, ketuk/klik dua kali toggle 1x <-> 2,5x di titik
      ketukan, roda mouse zoom di kursor, seret untuk pan saat zoom >1x,
-     geser (swipe) ganti foto hanya saat 1x. Transform translate+scale;
-     transisi halus hanya untuk double-tap/reset/keyboard. */
+     geser (swipe) ganti foto hanya saat 1x.
+     Zoom memakai UKURAN LAYOUT sungguhan (lebar/tinggi img dalam px =
+     ukuran dasar pas-layar x skala), BUKAN transform: scale(). Scale
+     membuat browser memperbesar bitmap yang sudah diraster pada ukuran
+     tampil awal, jadi hasilnya pecah walau fotonya resolusi penuh.
+     Dengan ukuran layout, browser meraster ulang dari foto asli pada
+     ukuran zoom sehingga tetap tajam. Transform hanya untuk pan
+     (translate). Transisi halus hanya untuk double-tap/reset/keyboard. */
   var ZOOM_MIN = 1, ZOOM_MAX = 5, ZOOM_DOUBLE_TAP = 2.5;
   function viewerStageEl(){ return $("viewerStage"); }
+  /* Ukuran dasar (1x): foto pas di dalam stage, tidak pernah diperbesar
+     melebihi resolusi aslinya — sama seperti mode fit max-width/height. */
+  function computeZoomBase(){
+    if (zoomBaseW > 0 && zoomBaseH > 0) return true;
+    var img = $("viewerImg"), stage = viewerStageEl();
+    var nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !nh) return false;
+    var cs = getComputedStyle(stage);
+    var availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var availH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (availW <= 0 || availH <= 0) return false;
+    var fit = Math.min(1, availW / nw, availH / nh);
+    zoomBaseW = nw * fit;
+    zoomBaseH = nh * fit;
+    return true;
+  }
+  function clearZoomLayout(img){
+    img.style.width = "";
+    img.style.height = "";
+    img.style.maxWidth = "";
+    img.style.maxHeight = "";
+  }
   function clampZoomPan(){
-    var stage = viewerStageEl(), img = $("viewerImg");
+    var stage = viewerStageEl();
     var sw = stage.clientWidth, sh = stage.clientHeight;
-    var iw = img.clientWidth, ih = img.clientHeight;
-    if (!sw || !sh || !iw || !ih){ zoomTx = 0; zoomTy = 0; return; }
-    var maxTx = Math.max(0, (iw * zoomScale - sw) / 2);
-    var maxTy = Math.max(0, (ih * zoomScale - sh) / 2);
+    if (!sw || !sh || !zoomBaseW || !zoomBaseH){ zoomTx = 0; zoomTy = 0; return; }
+    var maxTx = Math.max(0, (zoomBaseW * zoomScale - sw) / 2);
+    var maxTy = Math.max(0, (zoomBaseH * zoomScale - sh) / 2);
     zoomTx = Math.min(maxTx, Math.max(-maxTx, zoomTx));
     zoomTy = Math.min(maxTy, Math.max(-maxTy, zoomTy));
   }
   function applyZoom(animate, showIndicator){
     if (zoomScale <= ZOOM_MIN + 0.001){ zoomScale = 1; zoomTx = 0; zoomTy = 0; }
-    clampZoomPan();
     var img = $("viewerImg"), stage = viewerStageEl();
+    var hasBase = computeZoomBase();
+    if (!hasBase) zoomScale = 1;
+    clampZoomPan();
+    clearTimeout(zoomFitClearTimer);
     img.classList.toggle("zoom-anim", !!animate);
-    img.style.transform = "translate(" + zoomTx + "px," + zoomTy + "px) scale(" + zoomScale + ")";
+    if (zoomScale === 1){
+      if (animate && hasBase){
+        /* animasikan menyusut ke ukuran dasar, lalu lepas ukuran eksplisit
+           agar img kembali persis ke mode fit semula */
+        img.style.maxWidth = "none";
+        img.style.maxHeight = "none";
+        img.style.width = zoomBaseW + "px";
+        img.style.height = zoomBaseH + "px";
+        zoomFitClearTimer = setTimeout(function(){
+          if (zoomScale === 1){
+            clearZoomLayout(img);
+            img.classList.remove("zoom-anim");
+          }
+        }, 320);
+      } else {
+        clearZoomLayout(img);
+      }
+    } else {
+      if (animate && !img.style.width){
+        /* mulai dari ukuran dasar eksplisit agar transisi lebar/tinggi
+           berangkat dari ukuran pas-layar, bukan dari auto */
+        img.style.maxWidth = "none";
+        img.style.maxHeight = "none";
+        img.style.width = zoomBaseW + "px";
+        img.style.height = zoomBaseH + "px";
+        void img.offsetWidth;
+      }
+      img.style.maxWidth = "none";
+      img.style.maxHeight = "none";
+      img.style.width = (zoomBaseW * zoomScale) + "px";
+      img.style.height = (zoomBaseH * zoomScale) + "px";
+    }
+    img.style.transform = "translate(" + zoomTx + "px," + zoomTy + "px)";
     stage.classList.toggle("zoomed", zoomScale > 1.01);
     if (showIndicator){
       var ind = $("zoomIndicator");
@@ -1765,9 +1829,15 @@
       if (downOnStage && e.target === stage) closeViewer();
     });
 
-    $("viewerImg").addEventListener("load", function(){ applyZoom(false, false); });
+    $("viewerImg").addEventListener("load", function(){
+      zoomBaseW = 0; zoomBaseH = 0;
+      applyZoom(false, false);
+    });
     window.addEventListener("resize", function(){
-      if ($("viewer").classList.contains("show")) applyZoom(false, false);
+      if (!$("viewer").classList.contains("show")) return;
+      /* ukuran dasar bergantung ukuran stage: hitung ulang, skala tetap */
+      zoomBaseW = 0; zoomBaseH = 0;
+      applyZoom(false, false);
     });
   })();
 
@@ -1786,6 +1856,7 @@
   function showViewerPhoto(){
     var p = viewerList[viewerIndex];
     if (!p){ closeViewer(); return; }
+    zoomBaseW = 0; zoomBaseH = 0;
     resetZoom(false);
     $("viewerName").textContent = p.meta.name;
     $("viewerMeta").textContent =
@@ -1805,10 +1876,26 @@
       if (viewerList[viewerIndex] !== p) return; // sudah pindah foto
       viewerBlob = new Blob([buf], {type:p.meta.type || "image/jpeg"});
       viewerUrl = URL.createObjectURL(viewerBlob);
+      var urlAtStart = viewerUrl;
       img.src = viewerUrl;
       img.alt = p.meta.name;
-      img.classList.remove("hidden");
-      loading.classList.add("hidden");
+      /* dekode resolusi penuh dulu sebelum ditampilkan, agar zoom
+         langsung tajam; gagal/lama tetap ditampilkan apa adanya */
+      var reveal = function(){
+        if (viewerList[viewerIndex] !== p || viewerUrl !== urlAtStart) return;
+        zoomBaseW = 0; zoomBaseH = 0;
+        img.classList.remove("hidden");
+        loading.classList.add("hidden");
+        applyZoom(false, false);
+      };
+      if (img.decode){
+        Promise.race([
+          img.decode(),
+          new Promise(function(resolve){ setTimeout(resolve, 2000); })
+        ]).then(reveal, reveal);
+      } else {
+        reveal();
+      }
     }).catch(function(){
       loading.textContent = "Foto ini gagal dibuka enkripsinya (data rusak?).";
     });
